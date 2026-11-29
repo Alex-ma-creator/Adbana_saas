@@ -1,0 +1,6 @@
+<p class="alert" x-show="!enLinea" role="status">Sin conexión. No des por confirmada una operación hasta recibir respuesta. Los cobros y movimientos pendientes pueden reintentarse con su misma clave.</p>
+<div class="operation-tools" x-show="user && tab!=='cocina'">
+<button x-show="hayPendientes" @click="reintentarPendientes()" :disabled="busy">Confirmar operaciones pendientes de conexión</button>
+<form class="row" x-show="user?.permisos.devoluciones && ['cocina','caja'].includes(tab)" @submit.prevent="buscarPedidoDevolucion()"><label>Pedido para devolución<input type="number" min="1" x-model="pedidoBuscar" required></label><button :disabled="busy">Consultar pedido</button></form>
+<div class="card" x-show="tab==='productos' && user?.permisos.stock"><h2>Historial de inventario</h2><button @click="historialPagina=1;verHistorialStock()" :disabled="busy">Consultar movimientos</button><template x-for="m in historialStock" :key="m.id"><p x-text="new Date(m.created_at).toLocaleString(locale)+' · '+m.producto?.nombre+' · '+m.tipo+' '+m.cantidad+' · '+(m.motivo||'')"></p></template><div class="row"><button @click="historialPagina--;verHistorialStock()" :disabled="busy||historialPagina<=1">Anterior</button><button @click="historialPagina++;verHistorialStock()" :disabled="busy||historialPagina>=historialUltima">Siguiente</button></div></div>
+</div>
