@@ -225,7 +225,7 @@ export function setup() {
     `${BASE}/auth/registro-dueno`,
     JSON.stringify({
       restaurante: `Benchmark ${TOTAL_PETICIONES} (${VUS_SOLICITADOS} VUs ${DURACION})`,
-      name: `Auditor K6 (${DURACION})`,
+      name: 'Auditor Resiliencia Adbana',
       email,
       password: 'ClaveSegura123',
     }),
@@ -308,7 +308,8 @@ function construirSolicitud(data, seqIndex, vuId, inspeccionarCuerpo) {
         `${BASE}/carta/${data.slug}/pedidos`,
         JSON.stringify({
           clave_operacion: generarUuid(),
-          cliente_nombre: `Cliente Pedido #${seqIndex + 1} (${DURACION})`,
+          cliente_nombre: 'Cliente Concurrente Adbana',
+          notas: `Pedido #${seqIndex + 1} (${DURACION})`,
           tipo: 'recojo',
           items: [{ producto_id: productoId, cantidad: 1 }],
         }),

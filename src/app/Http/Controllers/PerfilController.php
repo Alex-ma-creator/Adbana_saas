@@ -16,7 +16,7 @@ class PerfilController extends Controller
     {
         $user = $request->user();
         $datos = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', 'regex:/^[\pL\s\'.-]+$/u'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'current_password' => ['nullable', 'string'],

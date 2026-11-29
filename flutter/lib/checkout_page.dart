@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'carta_api.dart';
 import 'seguimiento_page.dart';
@@ -142,8 +143,24 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                field(name, 'Tu nombre'),
-                field(phone, 'Teléfono', required: mode == 'delivery'),
+                field(
+                  name,
+                  'Tu nombre',
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r"[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'.-]"),
+                    ),
+                  ],
+                ),
+                field(
+                  phone,
+                  'Teléfono',
+                  required: mode == 'delivery',
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                ),
                 if (mode == 'mesa')
                   field(table, 'Nombre de mesa (confírmalo con tu mesero)'),
                 if (mode == 'delivery') field(address, 'Dirección de entrega'),
@@ -192,21 +209,33 @@ class _CheckoutPageState extends State<CheckoutPage> {
     TextEditingController controller,
     String label, {
     bool required = true,
+    List<TextInputFormatter>? inputFormatters,
+    TextInputType? keyboardType,
   }) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
     child: TextFormField(
       controller: controller,
       readOnly: sending || pending != null,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       maxLength: label.startsWith('Dirección')
           ? 255
           : label.startsWith('Nombre de mesa')
           ? 20
           : label == 'Teléfono'
-          ? 30
+          ? 15
           : 120,
       decoration: InputDecoration(labelText: label),
-      validator: (v) =>
-          required && (v ?? '').trim().isEmpty ? 'Completa este dato' : null,
+      validator: (v) {
+        if (required && (v ?? '').trim().isEmpty) return 'Completa este dato';
+        if (label == 'Teléfono' && (v ?? '').trim().isNotEmpty) {
+          final t = v!.trim();
+          if (t.length < 6 || t.length > 15) {
+            return 'El teléfono debe tener entre 6 y 15 dígitos';
+          }
+        }
+        return null;
+      },
     ),
   );
 }

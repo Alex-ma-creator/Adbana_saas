@@ -20,7 +20,7 @@ class AdministradorPlataformaController extends Controller
 
     private function validar(Request $request, ?int $id = null): array
     {
-        return $request->validate(['generar_password' => ['sometimes', 'boolean'], 'name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'max:255', Rule::unique('administradores_plataforma')->ignore($id)],
+        return $request->validate(['generar_password' => ['sometimes', 'boolean'], 'name' => ['required', 'string', 'max:120', 'regex:/^[\pL\s\'.-]+$/u'], 'email' => ['required', 'email', 'max:255', Rule::unique('administradores_plataforma')->ignore($id)],
             'rol' => ['required', Rule::in(['superadmin', 'administrador'])], 'activo' => ['sometimes', 'boolean'],
             'permisos' => ['required_if:rol,administrador', 'array:'.implode(',', array_keys(AdministracionPlataforma::PERMISOS))], 'permisos.*' => ['boolean'],
             'password' => [$id ? 'nullable' : 'required', 'string', 'min:12', 'max:72', 'confirmed', function (string $attribute, mixed $value, \Closure $fail): void {

@@ -52,7 +52,7 @@ class UsuarioController extends Controller
     public function store(Request $request)
     {
         $datos = $request->validate([
-            'name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'name' => ['required', 'string', 'max:120', 'regex:/^[\pL\s\'.-]+$/u'], 'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'max:255'],
         ]);
         $rol = in_array($request->input('rol'), self::ROLES, true) ? $request->input('rol') : 'cajero';
@@ -64,7 +64,7 @@ class UsuarioController extends Controller
     public function update(Request $request, string $id)
     {
         $datos = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'name' => ['sometimes', 'required', 'string', 'max:120', 'regex:/^[\pL\s\'.-]+$/u'],
             'password' => ['sometimes', 'required', 'string', 'min:8', 'max:255'],
             'activo' => ['sometimes', 'boolean'], 'rol' => ['sometimes', Rule::in(self::ROLES)],
             'permisos_personalizados' => ['sometimes', 'array:'.implode(',', array_keys(Permisos::CATALOGO))],

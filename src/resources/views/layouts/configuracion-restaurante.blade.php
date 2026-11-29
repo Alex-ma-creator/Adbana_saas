@@ -23,7 +23,7 @@
                 <label>Descripción<textarea maxlength="500" x-model="configNegocio.descripcion" placeholder="Cuenta qué hace especial a tu restaurante"></textarea></label>
                 <div class="setup-fields">
                     <label>Dirección<input maxlength="255" x-model="configNegocio.direccion"></label>
-                    <label>Teléfono<input maxlength="30" x-model="configNegocio.telefono" type="tel"></label>
+                    <label>Teléfono<input maxlength="15" x-model="configNegocio.telefono" type="tel" inputmode="numeric" pattern="[0-9]*" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="configNegocio.telefono = $event.target.value.replace(/[^0-9]/g, '').slice(0, 15)"></label>
                     <label>Horario de atención<input maxlength="200" x-model="configNegocio.horario" placeholder="Lunes a sábado, 12:00 a 22:00"></label>
                 </div>
                 <label class="setup-check"><input type="checkbox" x-model="configNegocio.publicado"> Mostrar mi restaurante en el catálogo público</label>
@@ -42,7 +42,7 @@
                     <label for="cantidad-mesas">Número de mesas</label>
                     <div class="table-quantity-stepper">
                         <button type="button" aria-label="Reducir número de mesas" :disabled="busy || Number(cantidadMesas) <= 1" @click="cantidadMesas = Math.max(1, Number(cantidadMesas) - 1)">−</button>
-                        <input id="cantidad-mesas" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required x-model="cantidadMesas" @input="cantidadMesas = $event.target.value.replace(/[^0-9]/g, '')" aria-describedby="cantidad-mesas-ayuda">
+                        <input id="cantidad-mesas" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required x-model="cantidadMesas" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="cantidadMesas = $event.target.value.replace(/[^0-9]/g, '')" aria-describedby="cantidad-mesas-ayuda">
                         <button type="button" aria-label="Aumentar número de mesas" :disabled="busy" @click="Number(cantidadMesas) >= 25 ? avisarLimiteMesas() : cantidadMesas = Number(cantidadMesas) + 1">+</button>
                     </div>
                     </div>
@@ -88,7 +88,7 @@
                 <fieldset :disabled="guardandoMesa">
                     <label>Nombre<input x-model="mesaEditor.nombre" maxlength="20" required autofocus></label>
                     <label>Zona<input x-model="mesaEditor.zona" maxlength="60" required></label>
-                    <label>Número de sillas<input type="number" x-model="mesaEditor.capacidad" min="1" max="100" step="1" required inputmode="numeric" placeholder="Ej. 4"></label>
+                    <label>Número de sillas<input type="number" x-model="mesaEditor.capacidad" min="1" max="100" step="1" required inputmode="numeric" placeholder="Ej. 4" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="mesaEditor.capacidad = $event.target.value.replace(/[^0-9]/g, '')"></label>
                 </fieldset>
                 <p class="table-edit-error" x-show="mesaError" x-text="mesaError" role="alert"></p>
                 <div class="table-edit-actions">

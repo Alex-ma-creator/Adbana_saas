@@ -9,7 +9,7 @@
                 <div>
                     <label>Nombre del plato<input x-model="platoCarta.nombre" required maxlength="150"></label>
                     <label>Descripción<textarea x-model="platoCarta.descripcion" maxlength="1000"></textarea></label>
-                    <label>Precio (S/)<input type="number" x-model="platoCarta.precio" min="0" max="99999999.99" step="0.01" required></label>
+                    <label>Precio (S/)<input type="number" x-model="platoCarta.precio" min="0" max="99999999.99" step="0.01" required @keydown="if (['e', 'E', '+', '-'].includes($event.key)) $event.preventDefault()"></label>
                     <img x-show="platoCarta.imagen" :src="platoCarta.imagen || null" alt="Foto actual del plato" width="96">
                     <label>Foto del plato<input type="file" :required="!platoCarta.id" accept="image/jpeg,image/png,image/webp" @change="platoCarta.foto = $event.target.files[0] || null"></label>
                     <small>JPG, PNG o WebP · hasta 4 MB</small>
@@ -19,7 +19,7 @@
                             <option :value="categoria.id" x-text="categoria.nombre"></option>
                         </template>
                     </select></label>
-                    <label x-show="!platoCarta.id">Porciones disponibles<input type="number" x-model="platoCarta.stock" min="0" step="1"></label>
+                    <label x-show="!platoCarta.id">Porciones disponibles<input type="number" x-model="platoCarta.stock" min="0" step="1" inputmode="numeric" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="platoCarta.stock = $event.target.value.replace(/[^0-9]/g, '')"></label>
                     <label><input type="checkbox" x-model="platoCarta.activo"> Mostrar en la carta</label>
                     <button class="primary" :disabled="busy">Guardar plato</button>
                     <button type="button" @click="platoCarta=null" :disabled="busy">Cancelar</button>

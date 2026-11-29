@@ -51,7 +51,7 @@ export function setup() {
     `${BASE}/auth/registro-dueno`,
     JSON.stringify({
       restaurante: `Carga ${USUARIOS}VUs ${Date.now()}`,
-      name: `Dueno K6 (${USUARIOS} VUs)`,
+      name: 'Dueno Prueba Carga',
       email,
       password: 'ClaveSegura123',
     }),
@@ -85,7 +85,8 @@ export function comprar(data) {
     `${BASE}/carta/${data.slug}/pedidos`,
     JSON.stringify({
       clave_operacion: 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const n = Math.floor(Math.random()*16); return (c === 'x' ? n : (n & 3) | 8).toString(16); }),
-      cliente_nombre: `Cliente K6 (${USUARIOS} VUs)`,
+      cliente_nombre: 'Cliente Prueba Carga',
+      notas: `Carga (${USUARIOS} VUs)`,
       tipo: 'recojo',
       items: [{ producto_id: data.productoId, cantidad: 1 }],
     }),

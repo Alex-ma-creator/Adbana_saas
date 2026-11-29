@@ -319,7 +319,11 @@
             </div>
 
             <label class="campo"><span x-text="t('tu_nombre')">Tu nombre</span>
-                <input type="text" x-model="form.cliente_nombre" maxlength="120" autocomplete="name">
+                <input type="text"
+                       x-model="form.cliente_nombre"
+                       maxlength="120"
+                       autocomplete="name"
+                       @input="form.cliente_nombre = $event.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, '')">
             </label>
 
             <label class="campo"><span x-text="t('como_lo_quieres')">¿Cómo lo quieres?</span>
@@ -362,6 +366,7 @@
                        maxlength="15"
                        autocomplete="tel"
                        placeholder="Ej. 987654321"
+                       @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()"
                        @input="form.cliente_telefono = $event.target.value.replace(/[^0-9]/g, '').slice(0, 15)">
             </label>
 

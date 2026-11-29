@@ -1151,7 +1151,7 @@ document.addEventListener('alpine:init', () => {
             },
             abrirPerfil() { this.perfil={name:this.user.name,email:this.user.email,current_password:'',password:'',password_confirmation:''}; this.ir('perfil'); },
 
-            async guardarPerfil() { await this.accion(async()=>{ this.user=await this.api('/perfil','PATCH',this.perfil); this.perfil.current_password='';this.perfil.password='';this.perfil.password_confirmation='';this.aviso=this.t('msg_perfil_ok'); }); },
+            async guardarPerfil() { await this.accion(async()=>{ this.perfil.name = String(this.perfil.name || '').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, ''); this.user=await this.api('/perfil','PATCH',this.perfil); this.perfil.current_password='';this.perfil.password='';this.perfil.password_confirmation='';this.aviso=this.t('msg_perfil_ok'); }); },
 
             async buscarGlobal() { if(this.user.permisos.pedidos){this.q=this.busquedaGlobal;this.pagina=1;this.ir('venta');await this.accion(()=>this.actualizar());}else{this.filtroPedidos=this.busquedaGlobal;} },
 
@@ -1292,7 +1292,9 @@ document.addEventListener('alpine:init', () => {
                 }
 
                 await this.accion(async () => {
-
+                    if (this.registro) {
+                        this.nombre = String(this.nombre || '').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, '');
+                    }
                     const data = await this.api(this.registro ? '/auth/registro-dueno' : '/auth/login', 'POST', { email: this.email, password: this.password, espacio:this.espacioAcceso||null, ...(this.registro ? { name: this.nombre, restaurante: this.restauranteNombre } : {}) });
 
                     if(data.espacios){this.espaciosAcceso=data.espacios;return;}
@@ -1444,7 +1446,9 @@ document.addEventListener('alpine:init', () => {
                     this.avisarLimiteMesas();
                     return;
                 }
-                return this.accion(async()=>{const data=await this.api('/configuracion','PUT',{...this.configNegocio,cantidad_mesas:Number(this.cantidadMesas)});this.aplicarConfiguracion(data);this.aviso='Configuración guardada. Tu carta ya utiliza estas modalidades.';});
+                return this.accion(async()=>{
+                    const telLimpio = this.configNegocio?.telefono ? String(this.configNegocio.telefono).replace(/[^0-9]/g, '').slice(0, 15) : null;
+                    const data=await this.api('/configuracion','PUT',{...this.configNegocio,telefono:telLimpio,cantidad_mesas:Number(this.cantidadMesas)});this.aplicarConfiguracion(data);this.aviso='Configuración guardada. Tu carta ya utiliza estas modalidades.';});
             },
 
             imprimirQr(mesa) {
@@ -1584,13 +1588,15 @@ document.addEventListener('alpine:init', () => {
 
                     this.pendientePos ||= JSON.parse(sessionStorage.getItem(almacen)||'null');
 
+                    const clienteLimpio = String(this.cliente || '').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, '').trim();
+                    const telLimpio = String(this.telefono || '').replace(/[^0-9]/g, '').slice(0, 15);
                     this.pendientePos ||= {
 
-                        clave_operacion:crypto.randomUUID(),cliente_nombre:this.cliente,tipo:this.tipo,
+                        clave_operacion:crypto.randomUUID(),cliente_nombre:clienteLimpio,tipo:this.tipo,
 
                         mesa:this.tipo==='mesa'?this.mesa:null,direccion:this.tipo==='delivery'?this.direccion:null,
 
-                        cliente_telefono:this.telefono||null,notas:this.notas||null,
+                        cliente_telefono:telLimpio||null,notas:this.notas||null,
 
                         items:this.lineas.map(p=>({producto_id:p.id,cantidad:p.cantidad})),
 
@@ -1972,7 +1978,7 @@ document.addEventListener('alpine:init', () => {
 
             async verUsuarios() { await this.accion(async () => { this.usuarios = await this.api('/usuarios'); }); },
 
-            async crearUsuario() { await this.accion(async () => { await this.api('/usuarios', 'POST', this.nuevoUsuario); this.nuevoUsuario = { name: '', email: '', password: '', rol: this.rolesDisponibles[0]||'mozo' }; this.usuarios = await this.api('/usuarios'); }); },
+            async crearUsuario() { await this.accion(async () => { this.nuevoUsuario.name = String(this.nuevoUsuario.name || '').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, ''); await this.api('/usuarios', 'POST', this.nuevoUsuario); this.nuevoUsuario = { name: '', email: '', password: '', rol: this.rolesDisponibles[0]||'mozo' }; this.usuarios = await this.api('/usuarios'); }); },
 
             async activarUsuario(u) { await this.accion(async () => { await this.api('/usuarios/' + u.id, 'PATCH', { activo: !u.activo }); this.usuarios = await this.api('/usuarios'); }); },
             async eliminarUsuario(u) { await this.accion(async () => { await this.api('/usuarios/' + u.id, 'DELETE'); this.usuarios = await this.api('/usuarios'); this.aviso = this.t('msg_usuario_elim'); }); },

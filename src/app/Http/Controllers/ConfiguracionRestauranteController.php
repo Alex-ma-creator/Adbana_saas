@@ -38,7 +38,7 @@ class ConfiguracionRestauranteController extends Controller
             'descripcion' => ['nullable', 'string', 'max:500'],
             'direccion' => ['nullable', 'string', 'max:255'],
             'horario' => ['nullable', 'string', 'max:200'],
-            'telefono' => ['nullable', 'string', 'max:30'],
+            'telefono' => ['nullable', 'string', 'max:15', 'regex:/^[0-9]{6,15}$/'],
             'publicado' => ['required', 'boolean'],
             'cantidad_mesas' => ['required', 'integer', 'min:0', 'max:25'],
         ], [

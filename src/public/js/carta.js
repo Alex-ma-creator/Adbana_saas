@@ -944,6 +944,7 @@ document.addEventListener('alpine:init', () => {
                 const f = this.form;
                 const faltan = [];
 
+                f.cliente_nombre = String(f.cliente_nombre || '').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, '');
                 f.cliente_telefono = String(f.cliente_telefono || '').replace(/[^0-9]/g, '').slice(0, 15);
 
                 if (!f.cliente_nombre.trim()) faltan.push(this.t('val_nombre'));
@@ -991,10 +992,11 @@ document.addEventListener('alpine:init', () => {
                     const almacenamiento = 'pedido-pendiente:' + this.slug;
                     let pendiente = JSON.parse(sessionStorage.getItem(almacenamiento) || 'null');
                     if (!pendiente) {
+                        const nombreLimpio = String(f.cliente_nombre || '').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, '').trim();
                         const telLimpio = String(f.cliente_telefono || '').replace(/[^0-9]/g, '').slice(0, 15);
                         pendiente = {
                             clave_operacion: crypto.randomUUID(),
-                            cliente_nombre: f.cliente_nombre.trim(), cliente_telefono: telLimpio || null,
+                            cliente_nombre: nombreLimpio, cliente_telefono: telLimpio || null,
                             tipo: f.tipo, mesa: f.tipo === 'mesa' ? f.mesa.trim() : null,
                             direccion: f.tipo === 'delivery' ? f.direccion.trim() : null, notas: f.notas.trim() || null,
                             items: Object.entries(this.carrito).map(([id,cantidad]) => ({producto_id:Number(id),cantidad})),
