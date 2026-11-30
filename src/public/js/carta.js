@@ -334,8 +334,12 @@ document.addEventListener('alpine:init', () => {
                 return this.categorias.find(c => String(c.id ?? 'otros') === this.categoriaSeleccionada) || null;
             },
             get categoriasVisibles() {
-                if (!this.categoriaSeleccionada || this.categoriaSeleccionada === 'todas') return this.categorias;
-                return this.categoriaActual ? [this.categoriaActual] : this.categorias;
+                if (!this.categoriaSeleccionada || this.categoriaSeleccionada === 'todas') {
+                    return this.productos.length
+                        ? [{ id: 'todas', nombre: this.t('todas_categorias'), productos: this.productos }]
+                        : [];
+                }
+                return this.categoriaActual ? [this.categoriaActual] : [];
             },
             carrito: {},
             abierto: false,
