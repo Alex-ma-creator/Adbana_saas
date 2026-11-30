@@ -919,6 +919,11 @@ document.addEventListener('alpine:init', () => {
 
             carrito: {}, clave: '', cliente: (ADBANA_I18N_PANEL[idiomaInicial] || ADBANA_I18N_PANEL.es).cliente_defecto, tipo: 'recojo', mesa: '', direccion: '', telefono: '', notas: '',
 
+            posModalProducto: false, posCreandoCat: false, posNuevaCatNombre: '', posNuevoProd: { nombre: '', precio: '', costo: '0', stock: 20, categoria_id: '', descripcion: '', imagen: '', foto: null, requiere_cocina: true },
+            posStockProd: null, posStockCant: 10,
+            posMesasLista: [], posMesaManual: false,
+            posMedioPago: 'efectivo', posPagaCon: '',
+
             enLinea:typeof navigator==='undefined'||navigator.onLine,verHistorialPedidos:false,medioCuenta:'efectivo',cuentaActual:null, montoCobro:'', pagosCobro:[], cancelacion:null, devolucion:null, destinosCaja:[], entregaCaja:{caja_destino_id:'',monto:'',motivo:''}, recetaActual:null, recetaItems:[], recetaBusqueda:'', recetaOpciones:[], recetaPagina:1, recetaUltima:1, historialStock:[], historialPagina:1, historialUltima:1,
 
             pedidoBuscar:'', cobro: null, medio: 'efectivo', recibido: '', comprobante: null,
@@ -1411,9 +1416,11 @@ document.addEventListener('alpine:init', () => {
 
                 if (tab === 'equipo') { const [data,catalogo] = await Promise.all([this.api('/usuarios'),this.api('/usuarios/permisos')]); if(vigente()){this.usuarios=data;this.catalogoPermisos=catalogo;if(this.editandoUsuario&&!data.some(u=>u.id===this.editandoUsuario.id))this.editandoUsuario=null;if(!this.rolesDisponibles.includes(this.nuevoUsuario.rol))this.nuevoUsuario.rol=this.rolesDisponibles[0]||'mozo';} return; }
 
-                const [productos, categorias] = await Promise.all([
+                const [productos, categorias, cuentasPos] = await Promise.all([
 
                     this.api('/productos?q=' + encodeURIComponent(this.q) + '&page=' + this.pagina + (tab==='venta'?'&venta=1':'') + (tab==='venta' && this.categoriaActiva ? '&categoria_id=' + this.categoriaActiva : '')), this.api('/categorias'),
+
+                    (tab==='venta' && (this.user.permisos.pedidos || this.user.permisos.caja)) ? this.api('/cuentas?servicio=1&page=1').catch(()=>({data:[]})) : Promise.resolve({data:[]}),
 
                     this.user.permisos.caja ? this.cargarCaja() : Promise.resolve(),
 
@@ -1422,6 +1429,9 @@ document.addEventListener('alpine:init', () => {
                 if (!vigente()) return;
 
                 this.productos = tab==='venta'?productos.data.filter(p=>!p.es_insumo):productos.data; this.ultima = productos.last_page; this.categorias = categorias.data || categorias;
+                if (tab === 'venta' && Array.isArray(cuentasPos?.data)) {
+                    this.posMesasLista = cuentasPos.data;
+                }
 
             },
 
@@ -1585,7 +1595,113 @@ document.addEventListener('alpine:init', () => {
                 this.categoriaActiva = nuevo; this.pagina = 1; this.accion(() => this.actualizar());
             },
 
-            vaciarCarrito() { if (this.busy || this.cargando) return; this.carrito = {}; this.clave = ''; },
+            vaciarCarrito() { if (this.busy || this.cargando) return; this.carrito = {}; this.clave = ''; this.posPagaCon = ''; },
+
+            get posVuelto() {
+                if (this.posMedioPago !== 'efectivo' || !this.posPagaCon) return 0;
+                return Math.max(0, (this.cents(this.posPagaCon) - this.cents(this.total)) / 100);
+            },
+
+            abrirPosNuevoProducto() {
+                if (this.busy || this.cargando || !this.user?.permisos?.productos) return;
+                this.posNuevoProd = {
+                    nombre: '',
+                    precio: '',
+                    costo: '0',
+                    stock: 20,
+                    categoria_id: this.categoriaActiva || (this.categorias[0]?.id ?? ''),
+                    descripcion: '',
+                    imagen: '',
+                    foto: null,
+                    requiere_cocina: true,
+                };
+                this.posCreandoCat = false;
+                this.posNuevaCatNombre = '';
+                this.posModalProducto = true;
+            },
+
+            async crearCategoriaRapidaPos() {
+                const nombre = String(this.posNuevaCatNombre || '').trim();
+                if (!nombre || this.busy || this.cargando) return;
+                await this.accion(async () => {
+                    const cat = await this.api('/categorias', 'POST', { nombre });
+                    const cats = await this.api('/categorias');
+                    this.categorias = cats.data || cats;
+                    this.posNuevoProd.categoria_id = cat.id;
+                    this.posNuevaCatNombre = '';
+                    this.posCreandoCat = false;
+                    this.aviso = 'Categoría "' + cat.nombre + '" creada.';
+                });
+            },
+
+            async guardarProductoRapidoPos() {
+                if (this.busy || this.cargando || !this.user?.permisos?.productos) return;
+                await this.accion(async () => {
+                    let catId = this.posNuevoProd.categoria_id || null;
+                    if (this.posCreandoCat && String(this.posNuevaCatNombre || '').trim()) {
+                        const nuevaCat = await this.api('/categorias', 'POST', { nombre: String(this.posNuevaCatNombre).trim() });
+                        catId = nuevaCat.id;
+                    }
+                    const payload = {
+                        nombre: String(this.posNuevoProd.nombre || '').trim(),
+                        precio: Number(this.posNuevoProd.precio || 0).toFixed(2),
+                        costo: Number(this.posNuevoProd.costo || 0).toFixed(2),
+                        stock: Math.max(0, parseInt(this.posNuevoProd.stock ?? 0, 10) || 0),
+                        stock_minimo: 5,
+                        categoria_id: catId || null,
+                        descripcion: String(this.posNuevoProd.descripcion || '').trim() || null,
+                        activo: true,
+                        requiere_cocina: !!this.posNuevoProd.requiere_cocina,
+                        es_insumo: false,
+                        unidad: 'unidad',
+                    };
+                    if (this.posNuevoProd.foto) {
+                        const form = new FormData();
+                        for (const [k, v] of Object.entries(payload)) {
+                            if (v !== null && v !== undefined) {
+                                form.append(k, typeof v === 'boolean' ? Number(v) : v);
+                            }
+                        }
+                        form.append('foto', this.posNuevoProd.foto);
+                        await this.api('/productos', 'POST', form);
+                    } else {
+                        if (String(this.posNuevoProd.imagen || '').trim()) {
+                            payload.imagen = String(this.posNuevoProd.imagen).trim();
+                        }
+                        await this.api('/productos', 'POST', payload);
+                    }
+                    this.posModalProducto = false;
+                    this.posCreandoCat = false;
+                    this.posNuevaCatNombre = '';
+                    this.pagina = 1;
+                    this.aviso = this.t('msg_prod_guardado');
+                    await this.actualizar();
+                });
+            },
+
+            abrirRecargaStockPos(p, event) {
+                if (event) event.stopPropagation();
+                if (this.busy || this.cargando || !this.user?.permisos?.stock) return;
+                this.posStockProd = p;
+                this.posStockCant = 10;
+            },
+
+            async confirmarRecargaStockPos(cantidadRapida = null) {
+                if (!this.posStockProd || this.busy || this.cargando || !this.user?.permisos?.stock) return;
+                const cant = Math.max(1, parseInt(cantidadRapida ?? this.posStockCant, 10) || 1);
+                const prod = this.posStockProd;
+                await this.accion(async () => {
+                    await this.movimientoSeguro('stock', '/stock/movimientos', {
+                        producto_id: prod.id,
+                        tipo: 'entrada',
+                        cantidad: cant,
+                        motivo: 'Reposición rápida desde Punto de venta',
+                    });
+                    this.posStockProd = null;
+                    this.aviso = 'Stock actualizado: +' + cant + ' en ' + prod.nombre + '.';
+                    await this.actualizar();
+                });
+            },
 
             async guardarVenta(cobrar) {
 
@@ -1621,9 +1737,39 @@ document.addEventListener('alpine:init', () => {
 
                     sessionStorage.removeItem(almacen);this.pendientePos=null;
 
-                    this.carrito = {}; this.clave = ''; this.notas = ''; this.aviso = this.t('pedido_num') + pedido.id + this.t(this.requiereCocina(pedido)?'pedido_en_cocina':'msg_pedido_reg');
+                    this.carrito = {}; this.clave = ''; this.notas = '';
 
-                    if (cobrar) this.prepararCobro(pedido);
+                    if (cobrar && this.user?.permisos?.caja && this.caja) {
+                        const medioElegido = ['efectivo', 'yape', 'plin', 'tarjeta'].includes(this.posMedioPago) ? this.posMedioPago : 'efectivo';
+                        const totalNum = Number(pedido.saldo_pendiente ?? pedido.total);
+                        const recibidoNum = medioElegido === 'efectivo'
+                            ? Math.max(totalNum, Number(this.posPagaCon || totalNum))
+                            : null;
+                        try {
+                            const cobrado = await this.movimientoSeguro(
+                                'cobro:' + pedido.id + ':pedido',
+                                '/ventas/' + pedido.id + '/cobrar',
+                                {
+                                    pagos: [{
+                                        medio_pago: medioElegido,
+                                        monto: totalNum.toFixed(2),
+                                        recibido: medioElegido === 'efectivo' ? recibidoNum.toFixed(2) : null,
+                                    }],
+                                }
+                            );
+                            this.posPagaCon = '';
+                            this.comprobante = cobrado;
+                            this.aviso = 'Pedido #' + pedido.id + ' registrado y cobrado (' + medioElegido.toUpperCase() + ').';
+                        } catch (errCobro) {
+                            this.prepararCobro(pedido);
+                            this.medio = medioElegido;
+                            if (medioElegido === 'efectivo' && this.posPagaCon) this.recibido = this.posPagaCon;
+                            throw errCobro;
+                        }
+                    } else {
+                        this.aviso = this.t('pedido_num') + pedido.id + this.t(this.requiereCocina(pedido)?'pedido_en_cocina':'msg_pedido_reg');
+                        if (cobrar) this.prepararCobro(pedido);
+                    }
 
                     await this.actualizar();
 
@@ -1766,7 +1912,7 @@ document.addEventListener('alpine:init', () => {
             async reintentarPendientes() { await this.accion(async()=>{const prefijo='adbana:movimiento:'+this.user.id+':';for(const key of Object.keys(sessionStorage)){if(!key.startsWith(prefijo))continue;const pendiente=JSON.parse(sessionStorage.getItem(key));if(!pendiente.ruta){pendiente.ruta=key.endsWith(':caja')?'/caja/movimientos':key.endsWith(':stock')?'/stock/movimientos':null;if(!pendiente.ruta)throw Error('Abre la operación pendiente para confirmar su destino.');}await this.api(pendiente.ruta,'POST',pendiente.body);sessionStorage.removeItem(key);}this.aviso='Operaciones pendientes confirmadas.';await this.actualizar();}); },
 
 
-            cerrarOperacion(){if(this.busy)return;this.cobro=null;this.cancelacion=null;this.devolucion=null;this.recetaActual=null;this.comprobante=null;this.cuentaActual=null;},
+            cerrarOperacion(){if(this.busy)return;this.cobro=null;this.cancelacion=null;this.devolucion=null;this.recetaActual=null;this.comprobante=null;this.cuentaActual=null;this.posModalProducto=false;this.posStockProd=null;},
 
             atraparOperacion(event){const dialogos=Array.from(document.querySelectorAll('.modal[role="dialog"]')).filter(el=>el.getClientRects().length);const modal=dialogos.at(-1);if(!modal)return;const campos=Array.from(modal.querySelectorAll('input,select,textarea,button,a[href]')).filter(el=>!el.disabled&&el.getClientRects().length);if(!campos.length)return;const primero=campos[0],ultimo=campos.at(-1);if(!modal.contains(event.target)){event.preventDefault();primero.focus();}else if(event.shiftKey&&event.target===primero){event.preventDefault();ultimo.focus();}else if(!event.shiftKey&&event.target===ultimo){event.preventDefault();primero.focus();}},
 

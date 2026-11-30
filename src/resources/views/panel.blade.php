@@ -1,9 +1,9 @@
 <!doctype html>
 
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>Tu espacio | Adbana</title><link rel="icon" type="image/svg+xml" href="/images/adbana-logo.svg"><link rel="stylesheet" href="/css/panel.css?v=20261130-pos1"><script src="/js/qrcode-2.0.4.js"></script>@if (is_file(public_path('build/manifest.json')) && array_key_exists('resources/js/panel.js', json_decode(file_get_contents(public_path('build/manifest.json')), true) ?? []))
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>Tu espacio | Adbana</title><link rel="icon" type="image/svg+xml" href="/images/adbana-logo.svg"><link rel="stylesheet" href="/css/panel.css?v=20261130-pos2"><script src="/js/qrcode-2.0.4.js"></script>@if (is_file(public_path('build/manifest.json')) && array_key_exists('resources/js/panel.js', json_decode(file_get_contents(public_path('build/manifest.json')), true) ?? []))
     @vite('resources/js/panel.js')
 @else
-    <script src="/js/panel.js?v=20261130-pos1"></script>
+    <script src="/js/panel.js?v=20261130-pos2"></script>
     <script defer src="/js/alpine.min.js"></script>
 @endif<link rel="stylesheet" href="/css/carga.css?v=20261031d"><link rel="stylesheet" href="/css/operacion.css?v=20261031"><link rel="stylesheet" href="/css/carta-visual.css?v=editor-compacto2"></head>
 
@@ -221,7 +221,9 @@
 
         <div class="pos-head-copy"><h2 x-text="t('pos_titulo')">Punto de venta</h2><p>Elige por categoría, revisa el stock y arma el pedido.</p></div>
 
-        <button type="button" class="pos-new-product" x-show="user.permisos.productos" @click="ir('productos')"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#box"></use></svg><span>Nuevo producto</span></button>
+        <div class="pos-head-actions" x-show="user.permisos.productos">
+            <button type="button" class="pos-new-product" @click="abrirPosNuevoProducto()"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#box"></use></svg><span>+ Nuevo plato rápido</span></button>
+        </div>
 
     </div>
 
@@ -229,9 +231,9 @@
 
     <div class="pos-cats" role="tablist" aria-label="Categorías"><button type="button" class="pos-cat" role="tab" :aria-selected="!categoriaActiva" :class="{'is-active': !categoriaActiva}" @click="filtrarCategoria(null)">Todas</button><template x-for="c in categorias" :key="c.id"><button type="button" class="pos-cat" role="tab" :aria-selected="categoriaActiva===c.id" :class="{'is-active': categoriaActiva===c.id}" @click="filtrarCategoria(c.id)" x-text="c.nombre"></button></template></div>
 
-    <div class="empty-state" x-show="!productos.length"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#food"></use></svg><h3 x-text="t('pos_vacio_h')">Tu carta empieza aquí</h3><p x-text="t('pos_vacio_p')">No hay productos para mostrar con esta búsqueda.</p><button class="primary" x-show="user.permisos.productos" @click="ir('productos')" x-text="t('btn_agregar_prod')">Agregar productos</button></div>
+    <div class="empty-state" x-show="!productos.length"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#food"></use></svg><h3 x-text="t('pos_vacio_h')">Tu carta empieza aquí</h3><p x-text="t('pos_vacio_p')">No hay productos para mostrar con esta búsqueda.</p><button class="primary" x-show="user.permisos.productos" @click="abrirPosNuevoProducto()" x-text="t('btn_agregar_prod')">Agregar productos</button></div>
 
-    <div class="grid product-grid"><template x-for="p in productos" :key="p.id"><button class="product" :class="{'is-in-cart': carrito[p.id]}" :disabled="cargando || (busy || !p.activo || (p.stock_disponible ?? p.stock)<1)" @click="agregar(p)" :title="p.nombre"><span class="product-visual"><template x-if="p.imagen"><img :src="p.imagen" alt="" loading="lazy"></template><span x-show="!p.imagen"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#food"></use></svg></span><span class="product-low" x-show="(p.stock_disponible ?? p.stock) < 10 && (p.stock_disponible ?? p.stock) > 0" x-text="'Quedan ' + (p.stock_disponible ?? p.stock)"></span><span class="product-add" x-show="!carrito[p.id]" aria-hidden="true">+</span><span class="product-qty" x-show="carrito[p.id]" x-text="carrito[p.id]?.cantidad" aria-hidden="true"></span></span><strong x-text="p.nombre"></strong><span class="product-price" x-text="money(p.precio)"></span><small class="product-stock" :class="{'is-low': (p.stock_disponible ?? p.stock) < 10}" x-text="p.activo ? t('stock_lbl')+(p.stock_disponible ?? p.stock) : t('inactivo')"></small></button></template></div>
+    <div class="grid product-grid"><template x-for="p in productos" :key="p.id"><div class="pos-product-wrap"><button type="button" class="product" :class="{'is-in-cart': carrito[p.id], 'is-out': (p.stock_disponible ?? p.stock) < 1}" :disabled="cargando || (busy || !p.activo || (p.stock_disponible ?? p.stock)<1)" @click="agregar(p)" :title="p.nombre"><span class="product-visual"><template x-if="p.imagen"><img :src="p.imagen" alt="" loading="lazy"></template><span x-show="!p.imagen"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#food"></use></svg></span><span class="product-low" x-show="(p.stock_disponible ?? p.stock) < 10 && (p.stock_disponible ?? p.stock) > 0" x-text="'Quedan ' + (p.stock_disponible ?? p.stock)"></span><span class="product-out-badge" x-show="(p.stock_disponible ?? p.stock) < 1">Agotado</span><span class="product-add" x-show="!carrito[p.id] && (p.stock_disponible ?? p.stock) >= 1" aria-hidden="true">+</span><span class="product-qty" x-show="carrito[p.id]" x-text="carrito[p.id]?.cantidad" aria-hidden="true"></span></span><strong x-text="p.nombre"></strong><span class="product-price" x-text="money(p.precio)"></span><small class="product-stock" :class="{'is-low': (p.stock_disponible ?? p.stock) < 10}" x-text="p.activo ? t('stock_lbl')+(p.stock_disponible ?? p.stock) : t('inactivo')"></small></button><button type="button" class="pos-quick-stock-btn" x-show="user.permisos.stock && (!p.receta || !p.receta.length)" :class="{'is-urgent': (p.stock_disponible ?? p.stock) < 10}" :disabled="cargando || busy" @click.stop="abrirRecargaStockPos(p, $event)" title="Recargar stock rápido">+ Stock</button></div></template></div>
 
     <div class="row"><button :disabled="cargando || (pagina<=1 || busy)" @click="pagina--;accion(()=>actualizar())" x-text="t('btn_anterior')">Anterior</button><small x-text="pagina+' / '+ultima"></small><button :disabled="cargando || (pagina>=ultima || busy)" @click="pagina++;accion(()=>actualizar())" x-text="t('btn_siguiente')">Siguiente</button></div>
 
@@ -249,11 +251,57 @@
 
 <label><span x-text="t('th_cliente')">Cliente</span><input x-model="cliente" maxlength="120" :disabled="cargando || (busy)" @input="cliente = $event.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, '')"></label><label><span x-text="t('th_atencion')">Atención</span><select x-model="tipo" :disabled="cargando || (busy)"><option x-show="modalidades.includes('recojo')" value="recojo" x-text="t('tipo_recojo')">Mostrador / para llevar</option><option x-show="modalidades.includes('mesa')" value="mesa" x-text="t('tipo_mesa')">En mesa</option><option x-show="modalidades.includes('delivery')" value="delivery" x-text="t('tipo_delivery')">Delivery</option></select></label>
 
-<label x-show="tipo==='mesa'"><span x-text="t('lbl_mesa')">Mesa</span><input x-model="mesa" maxlength="20" :disabled="cargando || (busy)"></label><label x-show="tipo==='delivery'"><span x-text="t('lbl_direccion')">Dirección</span><input x-model="direccion" maxlength="255" :disabled="cargando || (busy)"></label><label x-show="tipo==='delivery'"><span x-text="t('lbl_telefono')">Teléfono</span><input type="tel" inputmode="numeric" pattern="[0-9]*" x-model="telefono" maxlength="15" :disabled="cargando || (busy)" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="telefono = $event.target.value.replace(/[^0-9]/g, '').slice(0, 15)"></label><label><span x-text="t('lbl_notas')">Notas</span><textarea x-model="notas" maxlength="500" :disabled="cargando || (busy)"></textarea></label>
+<div class="pos-mesa-picker" x-show="tipo==='mesa'">
+    <div class="pos-mesa-head">
+        <span x-text="t('lbl_mesa')">Mesa</span>
+        <button type="button" class="pos-mesa-toggle" x-show="posMesasLista.length" @click="posMesaManual = !posMesaManual" x-text="posMesaManual ? 'Elegir de la lista' : 'Escribir otra'"></button>
+    </div>
+    <div class="pos-mesa-chips" x-show="posMesasLista.length && !posMesaManual">
+        <template x-for="m in posMesasLista" :key="m.mesa">
+            <button type="button" class="pos-mesa-chip" :class="{'is-selected': mesa === m.mesa, 'is-free': m.estado === 'disponible', 'is-busy': m.estado !== 'disponible'}" :disabled="cargando || busy" @click="mesa = m.mesa">
+                <span class="pos-mesa-dot" aria-hidden="true"></span>
+                <strong x-text="/^mesa\b/i.test(m.mesa) ? m.mesa : 'Mesa ' + m.mesa"></strong>
+                <small x-text="m.estado === 'disponible' ? 'Libre' : 'Ocupada'"></small>
+            </button>
+        </template>
+    </div>
+    <input x-show="!posMesasLista.length || posMesaManual" x-model="mesa" maxlength="20" placeholder="Ej. Mesa 1" :disabled="cargando || (busy)">
+</div>
+
+<label x-show="tipo==='delivery'"><span x-text="t('lbl_direccion')">Dirección</span><input x-model="direccion" maxlength="255" :disabled="cargando || (busy)"></label><label x-show="tipo==='delivery'"><span x-text="t('lbl_telefono')">Teléfono</span><input type="tel" inputmode="numeric" pattern="[0-9]*" x-model="telefono" maxlength="15" :disabled="cargando || (busy)" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="telefono = $event.target.value.replace(/[^0-9]/g, '').slice(0, 15)"></label><label><span x-text="t('lbl_notas')">Notas</span><textarea x-model="notas" maxlength="500" :disabled="cargando || (busy)"></textarea></label>
+
+    <div class="pos-quick-pay" x-show="user.permisos.caja && caja && lineas.length">
+        <span class="pos-quick-pay-label">Cobro rápido</span>
+        <div class="pos-pay-methods" role="radiogroup" aria-label="Medio de pago">
+            <button type="button" class="pos-pay-method" :class="{'is-active': posMedioPago==='efectivo'}" @click="posMedioPago='efectivo'">💵 Efectivo</button>
+            <button type="button" class="pos-pay-method" :class="{'is-active': posMedioPago==='yape'}" @click="posMedioPago='yape'">📱 Yape</button>
+            <button type="button" class="pos-pay-method" :class="{'is-active': posMedioPago==='plin'}" @click="posMedioPago='plin'">📱 Plin</button>
+            <button type="button" class="pos-pay-method" :class="{'is-active': posMedioPago==='tarjeta'}" @click="posMedioPago='tarjeta'">💳 Tarjeta</button>
+        </div>
+        <div class="pos-cash-calc" x-show="posMedioPago==='efectivo'">
+            <div class="pos-cash-row">
+                <label class="pos-cash-input-wrap">
+                    <span>Paga con (S/)</span>
+                    <input type="number" min="0" step=".01" x-model="posPagaCon" :placeholder="total.toFixed(2)" :disabled="cargando || busy" @keydown="if (['e', 'E', '+', '-'].includes($event.key)) $event.preventDefault()">
+                </label>
+                <div class="pos-cash-change" :class="{'has-change': posVuelto > 0}">
+                    <span>Vuelto</span>
+                    <strong x-text="money(posVuelto)"></strong>
+                </div>
+            </div>
+            <div class="pos-cash-presets">
+                <button type="button" @click="posPagaCon = total.toFixed(2)">Exacto</button>
+                <button type="button" x-show="total <= 20" @click="posPagaCon = '20.00'">S/ 20</button>
+                <button type="button" x-show="total <= 50" @click="posPagaCon = '50.00'">S/ 50</button>
+                <button type="button" x-show="total <= 100" @click="posPagaCon = '100.00'">S/ 100</button>
+                <button type="button" x-show="total <= 200" @click="posPagaCon = '200.00'">S/ 200</button>
+            </div>
+        </div>
+    </div>
 
     <div class="pos-caja-alert" x-show="user.permisos.caja && !caja"><span x-text="t('aviso_abrir_caja')">Abre tu turno en «Mi caja» para cobrar.</span><button type="button" @click="ir('caja')">Abrir caja</button></div>
 
-    <button x-show="user.permisos.caja" class="primary wide pos-pay" :disabled="cargando || (busy || !lineas.length || !caja)" @click="guardarVenta(true)"><span x-text="t('btn_reg_cobrar')">Registrar y cobrar</span><strong x-text="money(total)"></strong></button><button class="wide" :disabled="cargando || (busy || !lineas.length)" @click="guardarVenta(false)" x-text="t('btn_enviar_cocina')">Enviar pedido a cocina</button>
+    <button x-show="user.permisos.caja" class="primary wide pos-pay" :disabled="cargando || (busy || !lineas.length || !caja || (posMedioPago==='efectivo' && posPagaCon !== '' && Number(posPagaCon) < total))" @click="guardarVenta(true)"><span x-text="t('btn_reg_cobrar')">Registrar y cobrar</span><strong x-text="money(total)"></strong></button><button class="wide" :disabled="cargando || (busy || !lineas.length)" @click="guardarVenta(false)" x-text="t('btn_enviar_cocina')">Enviar pedido a cocina</button>
 
 </div>
 
@@ -345,6 +393,107 @@
 <div class="modal" x-show="cobro" role="dialog" aria-modal="true" aria-label="Registrar pago"><form class="card dialog" @submit.prevent="pagar()"><h2 x-text="cobro?.esCuenta?'Cobrar cuenta de mesa':'Cobrar pedido #'+cobro?.id"></h2><p x-text="'Saldo pendiente: '+money(cobro?.saldo_pendiente ?? cobro?.total)"></p><template x-if="cobro?.esCuenta"><label><input type="checkbox" x-model="cobro.mantenerOcupada" :disabled="busy"> Los clientes se quedan en la mesa</label></template><label>Medio<select x-model="medio" :disabled="busy || cobro?.soloEfectivo"><option value="efectivo">Efectivo</option><option value="yape">Yape</option><option value="plin">Plin</option><option value="tarjeta">Tarjeta</option></select></label><label>Importe de este pago<input type="number" min="0" step=".01" x-model="montoCobro" :disabled="busy" @keydown="if (['e', 'E', '+', '-'].includes($event.key)) $event.preventDefault()"></label><label x-show="medio==='efectivo'">Efectivo recibido<input type="number" min="0" step=".01" x-model="recibido" :disabled="busy" @keydown="if (['e', 'E', '+', '-'].includes($event.key)) $event.preventDefault()"></label><p x-show="medio==='efectivo'" x-text="'Vuelto: '+money(Math.max(0,Number(recibido)-Number(montoCobro)))"></p><button type="button" @click="agregarPago()" :disabled="busy">Añadir medio de pago</button><template x-for="(p,i) in pagosCobro" :key="i"><div class="row"><span x-text="p.medio_pago+' · '+money(p.monto)"></span><button type="button" @click="pagosCobro.splice(i,1)" :disabled="busy">Quitar</button></div></template><p class="muted">Puedes registrar un abono o combinar medios. Confirma los pagos digitales en la cuenta del negocio; no hay verificación automática.</p><p class="alert" x-show="error" x-text="error"></p><button class="primary wide" :disabled="busy||(!caja && !cobro?.soloEfectivo)" :aria-busy="busy"><span class="payment-spinner" x-show="busy" aria-hidden="true"></span><span x-text="busy?'Registrando pago…':'Confirmar pago · '+money(pagosCobro.length?pagosCobro.reduce((n,p)=>n+Number(p.monto),0):montoCobro)">Confirmar pago</span></button><button type="button" class="wide" :disabled="busy" @click="cobro=null">Volver</button></form></div>
 
 @include('layouts.operacion')
+
+<div class="modal" x-show="posModalProducto" role="dialog" aria-modal="true" aria-label="Crear plato rápido" @click.self="if(!busy) posModalProducto=false">
+    <form class="card dialog pos-quick-dialog" @submit.prevent="guardarProductoRapidoPos()">
+        <div class="pos-dialog-head">
+            <div>
+                <h2>Nuevo plato en Punto de venta</h2>
+                <p class="muted">Crea el plato o categoría aquí mismo y quedará listo para vender al instante.</p>
+            </div>
+            <button type="button" class="pos-dialog-close" :disabled="busy" @click="posModalProducto=false" aria-label="Cerrar">×</button>
+        </div>
+
+        <label>
+            <span>Nombre del plato o bebida</span>
+            <input x-model="posNuevoProd.nombre" maxlength="150" placeholder="Ej. Lomo Saltado, Limonada Frozen…" required :disabled="busy">
+        </label>
+
+        <div class="pos-form-row-3">
+            <label>
+                <span>Precio venta (S/)</span>
+                <input type="number" min="0" step=".01" x-model="posNuevoProd.precio" placeholder="0.00" required :disabled="busy" @keydown="if (['e', 'E', '+', '-'].includes($event.key)) $event.preventDefault()">
+            </label>
+            <label>
+                <span>Costo (S/)</span>
+                <input type="number" min="0" step=".01" x-model="posNuevoProd.costo" placeholder="0.00" required :disabled="busy" @keydown="if (['e', 'E', '+', '-'].includes($event.key)) $event.preventDefault()">
+            </label>
+            <label>
+                <span>Stock inicial</span>
+                <input type="number" min="0" step="1" inputmode="numeric" x-model="posNuevoProd.stock" required :disabled="busy" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="posNuevoProd.stock = $event.target.value.replace(/[^0-9]/g, '')">
+            </label>
+        </div>
+
+        <div class="pos-cat-builder">
+            <div class="pos-cat-builder-head">
+                <span>Categoría</span>
+                <button type="button" class="pos-link-btn" :disabled="busy" @click="posCreandoCat = !posCreandoCat" x-text="posCreandoCat ? 'Elegir categoría existente' : '+ Crear categoría nueva'"></button>
+            </div>
+            <div x-show="!posCreandoCat">
+                <select x-model="posNuevoProd.categoria_id" :disabled="busy">
+                    <option value="">Sin categoría</option>
+                    <template x-for="c in categorias" :key="c.id">
+                        <option :value="c.id" x-text="c.nombre"></option>
+                    </template>
+                </select>
+            </div>
+            <div class="pos-new-cat-inline" x-show="posCreandoCat">
+                <input x-model="posNuevaCatNombre" maxlength="100" placeholder="Nombre de la nueva categoría (ej. Bebidas, Postres)" :disabled="busy">
+                <button type="button" class="primary" :disabled="busy || !posNuevaCatNombre.trim()" @click="crearCategoriaRapidaPos()">Crear</button>
+            </div>
+        </div>
+
+        <label>
+            <span>Foto del plato (subir imagen o pegar enlace HTTPS)</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" :disabled="busy" @change="posNuevoProd.foto = $event.target.files[0] || null">
+        </label>
+        <label x-show="!posNuevoProd.foto">
+            <span>O enlace de imagen (opcional)</span>
+            <input x-model="posNuevoProd.imagen" maxlength="255" placeholder="https://…/plato.webp" :disabled="busy">
+        </label>
+
+        <label class="pos-check-inline">
+            <input type="checkbox" x-model="posNuevoProd.requiere_cocina" :disabled="busy">
+            <span>Enviar a pantalla de cocina cuando se venda</span>
+        </label>
+
+        <p class="alert" x-show="error" x-text="error"></p>
+
+        <div class="pos-dialog-actions">
+            <button type="submit" class="primary wide" :disabled="busy">Guardar y mostrar en Punto de venta</button>
+            <div class="pos-dialog-subactions">
+                <button type="button" :disabled="busy" @click="posModalProducto=false;ir('productos')">Ir a inventario avanzado / 3D</button>
+                <button type="button" :disabled="busy" @click="posModalProducto=false">Cancelar</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal" x-show="posStockProd" role="dialog" aria-modal="true" aria-label="Recarga rápida de stock" @click.self="if(!busy) posStockProd=null">
+    <form class="card dialog pos-stock-dialog" @submit.prevent="confirmarRecargaStockPos()">
+        <div class="pos-dialog-head">
+            <div>
+                <h2 x-text="'Recargar stock · ' + (posStockProd?.nombre || '')"></h2>
+                <p class="muted" x-text="'Stock disponible actual: ' + ((posStockProd?.stock_disponible ?? posStockProd?.stock) || 0) + ' unidades'"></p>
+            </div>
+            <button type="button" class="pos-dialog-close" :disabled="busy" @click="posStockProd=null" aria-label="Cerrar">×</button>
+        </div>
+        <div class="pos-stock-presets">
+            <button type="button" :disabled="busy" @click="confirmarRecargaStockPos(5)">+5 porciones</button>
+            <button type="button" :disabled="busy" @click="confirmarRecargaStockPos(10)">+10 porciones</button>
+            <button type="button" :disabled="busy" @click="confirmarRecargaStockPos(20)">+20 porciones</button>
+            <button type="button" :disabled="busy" @click="confirmarRecargaStockPos(50)">+50 porciones</button>
+        </div>
+        <label>
+            <span>O ingresa la cantidad exacta a sumar</span>
+            <input type="number" min="1" step="1" inputmode="numeric" x-model="posStockCant" required :disabled="busy" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="posStockCant = $event.target.value.replace(/[^0-9]/g, '')">
+        </label>
+        <div class="pos-dialog-actions">
+            <button type="submit" class="primary wide" :disabled="busy" x-text="'Sumar +' + (posStockCant || 0) + ' al stock'"></button>
+            <button type="button" class="wide" :disabled="busy" @click="posStockProd=null">Cancelar</button>
+        </div>
+    </form>
+</div>
 
 <div class="modal" x-show="comprobante" role="dialog" aria-modal="true" :aria-label="t('constancia_venta')"><div class="card dialog receipt"><h2 x-text="user?.restaurante?.nombre"></h2><p x-text="comprobante?.esComanda?'Comanda de cocina':comprobante?.esCuenta?'Cuenta de mesa':t('constancia_venta')"></p><p x-text="(comprobante?.esCuenta?'Cuenta #':t('pedido_num'))+comprobante?.id"></p><p x-text="comprobante?.cliente_nombre"></p><div x-show="comprobante?.esComanda"><p x-show="comprobante?.created_at" x-text="new Date(comprobante?.created_at).toLocaleString(locale)"></p><p x-show="comprobante?.notas"><strong x-text="t('cocina_notas') + ': '"></strong><span x-text="comprobante?.notas"></span></p></div><template x-for="d in comprobante?.detalles || []" :key="d.id"><div class="row"><span x-text="d.cantidad+' × '+d.nombre_producto"></span><span x-show="!comprobante?.esComanda" x-text="money(d.subtotal)"></span></div></template><div class="sep"></div><p x-show="!comprobante?.esComanda" x-text="t('total_dp')+money(comprobante?.total)"></p><p x-show="!comprobante?.esComanda" x-text="t('pago_dp')+(comprobante?.medio_pago || (Number(comprobante?.pendiente ?? comprobante?.saldo_pendiente)>0?'Pendiente':'Registrado'))"></p><p x-show="!comprobante?.esComanda && !comprobante?.esCuenta" x-text="t('recibido_dp')+money(comprobante?.recibido)"></p><p x-show="!comprobante?.esComanda && !comprobante?.esCuenta" x-text="t('vuelto_lbl')+money(comprobante?.vuelto)"></p><p x-show="!comprobante?.esComanda" x-text="'Saldo pendiente: '+money(comprobante?.saldo_pendiente ?? comprobante?.pendiente ?? 0)"></p><small x-show="!comprobante?.esComanda" x-text="t('no_sunat')">No es comprobante de pago electrónico SUNAT.</small><button class="primary wide" @click="imprimir()" x-text="t('btn_imprimir')">Imprimir</button><button class="wide" @click="comprobante=null" x-text="t('btn_cerrar')">Cerrar</button></div></div>
 
