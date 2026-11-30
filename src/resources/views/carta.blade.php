@@ -38,6 +38,7 @@
                         <p x-show="restaurante?.configuracion?.descripcion" x-text="restaurante?.configuracion?.descripcion"></p>
                     </div>
                 </div>
+                <div class="encabezado-acciones">
                 <div class="carta-lang" @click.outside="idiomaAbierto = false">
                     <button type="button" class="carta-lang-btn" :class="{'is-open': idiomaAbierto}" :aria-label="t('cambiar_idioma')" :aria-expanded="idiomaAbierto" aria-haspopup="listbox" @click="idiomaAbierto = !idiomaAbierto">
                         <span x-text="idiomaActual.corto">ES</span>
@@ -51,19 +52,17 @@
                         </template>
                     </div>
                 </div>
+                <button type="button" class="carta-carrito-header" x-ref="barraPedido" x-show="unidades > 0 && !abierto" @click="abrirPedido()" aria-label="Ver pedido">
+                    <svg class="carta-carrito-icono" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="carta-carrito-cantidad" x-text="unidades"></span>
+                    <span class="carta-carrito-total" x-text="money(total)"></span>
+                </button>
             </div>
         </header>
-
-        <!-- Carrito flotante superior derecho -->
-        <button type="button" class="carta-carrito-flotante" x-ref="barraPedido" x-show="unidades > 0 && !abierto" @click="abrirPedido()" aria-label="Ver pedido">
-            <svg class="carta-carrito-icono" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="9" cy="21" r="1"></circle>
-                <circle cx="20" cy="21" r="1"></circle>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-            </svg>
-            <span class="carta-carrito-cantidad" x-text="unidades"></span>
-            <span class="carta-carrito-total" x-text="money(total)"></span>
-        </button>
 
         <p class="mesa-identificada" x-show="datosMesaNombre" x-text="datosMesaNombre"></p>
         <h2 class="categorias-titulo" x-text="t('categorias_aria')">Categorías</h2>

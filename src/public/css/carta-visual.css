@@ -1,4 +1,4 @@
-.contenedor:has(.carta-portada) { max-width: 1200px; }
+﻿.contenedor:has(.carta-portada) { max-width: 1200px; }
 .carta-portada { background: #171819; color: white; border-radius: 24px; padding: clamp(24px, 5vw, 64px); margin: 18px 0 24px; }
 .carta-portada span { color: #ffac98; font-weight: 700; letter-spacing: .12em; }
 .carta-portada h2 { color: inherit; font-size: clamp(28px, 5vw, 48px); margin: 12px 0; }
@@ -160,7 +160,7 @@
     margin-top: 10px;
 }
 
-/* Modal AR para escritorio (código QR) */
+/* Modal AR para escritorio (cÃ³digo QR) */
 .hoja-ar {
     background: #1c1917;
     color: #f5f5f4;
@@ -168,7 +168,7 @@
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
 }
 
-/* Indicadores y guía de anclaje en superficies para AR */
+/* Indicadores y guÃ­a de anclaje en superficies para AR */
 .ar-guia-tip {
     margin: 8px 12px 4px;
     padding: 8px 12px;
@@ -215,7 +215,7 @@
     line-height: 1.4;
 }
 
-/* HUD dentro de la cámara WebXR (DOM Overlay) */
+/* HUD dentro de la cÃ¡mara WebXR (DOM Overlay) */
 @keyframes arPulseScan {
     0%, 100% { transform: translateX(-50%) scale(1); border-color: rgba(255, 145, 77, 0.9); }
     50% { transform: translateX(-50%) scale(1.02); border-color: rgba(74, 222, 128, 0.95); }
@@ -333,7 +333,7 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 }
 
 
-/* Carta pública: navegación y lectura */
+/* Carta pÃºblica: navegaciÃ³n y lectura */
 .carta-publica { --fondo:#f7f7f5; --tarjeta:#fff; --texto:#181818; --suave:#62625e; --marca:#181818; --marca-texto:#fff; --linea:#deded9; color-scheme:light; font-size:15px; }
 .carta-publica .contenedor { max-width:1160px; padding:0 28px 120px; }
 .carta-publica .encabezado { padding:36px 0 28px; border-bottom:1px solid var(--linea); }
@@ -430,8 +430,123 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 .solo-lectores { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip-path:inset(50%); white-space:nowrap!important; border:0!important; }
 @media(max-width:580px) { .carta-publica .encabezado { padding-block:18px; } }
 
-/* Carrito flotante superior derecho */
-.carta-publica .carta-carrito-flotante {
+/* Carrito en el header (junto al selector de idioma) */
+.carta-publica .encabezado-acciones {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.carta-publica .carta-carrito-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 8px 12px;
+    border-radius: 999px;
+    background: #181818;
+    color: #fff;
+    border: 1px solid #414141;
+    box-shadow: 0 2px 8px #00000018, inset 0 1px 0 #ffffff0d;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    animation: carta-shiny 4.8s cubic-bezier(.22,.61,.36,1) infinite;
+    transition: transform 160ms cubic-bezier(.23,1,.32,1), box-shadow 160ms ease;
+    overflow: hidden;
+    isolation: isolate;
+    white-space: nowrap;
+}
+.carta-publica .carta-carrito-header:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px #00000022, inset 0 1px 0 #ffffff0d;
+}
+.carta-publica .carta-carrito-header:active {
+    transform: translateY(0);
+}
+.carta-publica .carta-carrito-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(-75deg, transparent calc(var(--carta-shiny-x) + 15%), #ffffff1c calc(var(--carta-shiny-x) + 25%), transparent calc(var(--carta-shiny-x) + 40%));
+    pointer-events: none;
+    z-index: 0;
+}
+.carta-publica .carta-carrito-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(-75deg, #ffffff19 calc(var(--carta-shiny-x) + 20%), #ffffffb3 calc(var(--carta-shiny-x) + 25%), #ffffff19 calc(var(--carta-shiny-x) + 100%));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+.carta-publica .carta-carrito-header .carta-carrito-icono {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    color: #fff;
+}
+.carta-publica .carta-carrito-header .carta-carrito-cantidad {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4839;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+.carta-publica .carta-carrito-header .carta-carrito-total {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+}
+@media (max-width: 580px) {
+    .carta-publica .carta-carrito-header .carta-carrito-total {
+        display: none;
+    }
+    .carta-publica .carta-carrito-header {
+        padding: 8px 10px 8px 10px;
+        gap: 6px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .carta-publica .carta-carrito-header { animation: none !important; }
+    .carta-publica .carta-carrito-header::before { display: none; }
+}
+
+/* Selector de idioma: color mÃ¡s visible */
+.carta-publica .carta-lang-btn {
+    background: #181818;
+    color: #fff;
+    border-color: #414141;
+    box-shadow: 0 2px 8px #00000018, inset 0 1px 0 #ffffff0d;
+}
+.carta-publica .carta-lang-btn:hover,
+.carta-publica .carta-lang-btn.is-open {
+    background: #2a2a2a;
+    border-color: #666;
+    box-shadow: 0 2px 8px #00000018, inset 0 1px 0 #ffffff0d;
+}
+.carta-publica .carta-lang-btn span {
+    color: #fff;
+}
+
+/* Shiny Button reference: Magic UI. Adapted to the existing CSS interface. */
     position: fixed;
     top: 18px;
     right: clamp(18px, 4vw, 72px);
@@ -452,82 +567,6 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
     transition: transform 160ms cubic-bezier(.23,1,.32,1), box-shadow 160ms ease;
     overflow: hidden;
     isolation: isolate;
-}
-.carta-publica .carta-carrito-flotante:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 24px #00000030, inset 0 1px 0 #ffffff0d;
-}
-.carta-publica .carta-carrito-flotante:active {
-    transform: translateY(0);
-}
-.carta-publica .carta-carrito-flotante::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(-75deg, transparent calc(var(--carta-shiny-x) + 15%), #ffffff1c calc(var(--carta-shiny-x) + 25%), transparent calc(var(--carta-shiny-x) + 40%));
-    pointer-events: none;
-    z-index: 0;
-}
-.carta-publica .carta-carrito-flotante::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(-75deg, #ffffff19 calc(var(--carta-shiny-x) + 20%), #ffffffb3 calc(var(--carta-shiny-x) + 25%), #ffffff19 calc(var(--carta-shiny-x) + 100%));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-}
-.carta-publica .carta-carrito-icono {
-    position: relative;
-    z-index: 1;
-    flex-shrink: 0;
-    color: #fff;
-}
-.carta-publica .carta-carrito-cantidad {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: #ef4839;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1;
-}
-.carta-publica .carta-carrito-total {
-    position: relative;
-    z-index: 1;
-    font-size: 13px;
-    font-weight: 600;
-    color: #fff;
-    white-space: nowrap;
-}
-@media (max-width: 580px) {
-    .carta-publica .carta-carrito-flotante {
-        top: 12px;
-        right: 12px;
-        padding: 8px 12px 8px 10px;
-        gap: 8px;
-    }
-    .carta-publica .carta-carrito-total {
-        display: none;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .carta-publica .carta-carrito-flotante { animation: none !important; }
-    .carta-publica .carta-carrito-flotante::before { display: none; }
-}
-
 /* Shiny Button reference: Magic UI. Adapted to the existing CSS interface. */
 @property --carta-shiny-x {
     syntax:'<percentage>';
