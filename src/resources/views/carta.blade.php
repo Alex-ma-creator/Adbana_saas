@@ -258,11 +258,6 @@
         </template>
     </main>
 
-    <button type="button" class="barra-carrito" x-show="unidades > 0 && !abierto" @click="abrirPedido()">
-        <span x-text="unidades + (unidades === 1 ? t('producto_s') : t('producto_p'))"></span>
-        <strong x-text="t('ver_pedido') + money(total)"></strong>
-    </button>
-
     <div class="fondo" x-show="abierto" @click.self="cerrarPedido()">
         <form class="hoja" x-ref="formPedido" role="dialog" aria-modal="true" aria-labelledby="titulo-pedido" @keydown.tab="atraparFocoPedido($event)" @submit.prevent="enviar()" novalidate>
             <div class="pedido-cabecera">
