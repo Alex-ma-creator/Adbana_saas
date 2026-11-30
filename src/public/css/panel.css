@@ -99,6 +99,8 @@ h1,h2,h3{font-weight:650}h1{letter-spacing:-.6px}.restaurant-brand strong{font-w
     inherits:false;
 }
 .kitchen-ticket[data-stage=preparando] { position:relative; overflow:hidden; border:1px solid #91b3ed; border-top:4px solid #2563eb; padding-top:20px; background:var(--card); box-shadow:0 4px 12px rgb(37 99 235 / .09); animation:kitchen-blue-shadow 6s ease-in-out infinite; }
+.kitchen-ticket[data-stage=pendiente] { border-top:4px solid #FFC72C; box-shadow:0 4px 12px rgb(255 199 44 / .15); animation:kitchen-yellow-shadow 6s ease-in-out infinite; }
+.kitchen-ticket[data-stage=pendiente] .kitchen-ticket-header h3 { color:#b8860b; }
 .kitchen-ticket[data-stage=preparando]::before {
     content:""; position:absolute; pointer-events:none; inset:-4px -1px -1px; padding:1px; border-radius:inherit; clip-path:inset(4px 0 0);
     background:conic-gradient(from var(--kitchen-border-angle),#91b3ed 0deg,#91b3ed 245deg,#2563eb 285deg,#bbdcff 313deg,#f5f8fc 324deg,#4f8af4 339deg,#91b3ed 360deg);
@@ -110,6 +112,7 @@ h1,h2,h3{font-weight:650}h1{letter-spacing:-.6px}.restaurant-brand strong{font-w
 }
 [data-theme="dark"] .kitchen-ticket[data-stage=preparando] { border-color:#5279a9; border-top-color:#2563eb; }
 [data-theme="dark"] .kitchen-ticket[data-stage=preparando]::before { opacity:.55; }
+[data-theme="dark"] .kitchen-ticket[data-stage=pendiente] { border-top-color:#FFC72C; }
 @keyframes kitchen-border-reflection { to { --kitchen-border-angle:360deg; } }
 @media(prefers-reduced-motion:reduce) { .kitchen-ticket[data-stage=preparando]::before { animation:none; } }
 @supports not (mask-composite:exclude) { .kitchen-ticket[data-stage=preparando]::before { display:none; } }
@@ -142,7 +145,11 @@ h1,h2,h3{font-weight:650}h1{letter-spacing:-.6px}.restaurant-brand strong{font-w
     0%,100% { box-shadow:-1px 4px 12px rgb(37 99 235 / .08); }
     50% { box-shadow:1px 6px 16px rgb(37 99 235 / .13); }
 }
-@media(prefers-reduced-motion:reduce) { .kitchen-ticket[data-stage=preparando] { animation:none; } }
+@keyframes kitchen-yellow-shadow {
+    0%,100% { box-shadow:-1px 4px 12px rgb(255 199 44 / .10); }
+    50% { box-shadow:1px 6px 16px rgb(255 199 44 / .18); }
+}
+@media(prefers-reduced-motion:reduce) { .kitchen-ticket[data-stage=preparando] { animation:none; } .kitchen-ticket[data-stage=pendiente] { animation:none; } }
 
 .kitchen-ticket-meta time { color:var(--ink); font-size:14px; font-weight:650; line-height:1.3; }
 .kitchen-ticket[data-stage=preparando] .kitchen-action { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }

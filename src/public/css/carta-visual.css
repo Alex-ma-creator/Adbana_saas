@@ -489,7 +489,7 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
     position: relative;
     z-index: 1;
     flex-shrink: 0;
-    color: #1a1a1a;
+    color: #fff;
 }
 .carta-publica .carta-carrito-header .carta-carrito-cantidad {
     position: relative;
@@ -501,8 +501,8 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
     height: 20px;
     padding: 0 5px;
     border-radius: 999px;
-    background: #1a1a1a;
-    color: #FFC72C;
+    background: #ef4839;
+    color: #fff;
     font-size: 11px;
     font-weight: 700;
     line-height: 1;
@@ -512,7 +512,7 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
     z-index: 1;
     font-size: 13px;
     font-weight: 600;
-    color: #1a1a1a;
+    color: #fff;
     white-space: nowrap;
 }
 @media (max-width: 580px) {
@@ -531,19 +531,19 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 
 /* Selector de idioma: color mÃ¡s visible */
 .carta-publica .carta-lang-btn {
-    background: #FFC72C;
-    color: #1a1a1a;
-    border-color: #e6b325;
+    background: #181818;
+    color: #fff;
+    border-color: #414141;
     box-shadow: 0 2px 8px #00000018, inset 0 1px 0 #ffffff0d;
 }
 .carta-publica .carta-lang-btn:hover,
 .carta-publica .carta-lang-btn.is-open {
-    background: #f5bc1a;
+    background: #2a2a2a;
     border-color: #d4a82a;
     box-shadow: 0 2px 8px #00000018, inset 0 1px 0 #ffffff0d;
 }
 .carta-publica .carta-lang-btn span {
-    color: #1a1a1a;
+    color: #fff;
 }
 
 /* Shiny Button reference: Magic UI. Adapted to the existing CSS interface. */
