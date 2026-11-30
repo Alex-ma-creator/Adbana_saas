@@ -6,16 +6,16 @@
     <meta name="theme-color" content="#181818">
     <title>Carta | Adbana</title>
     <link rel="stylesheet" href="/css/adbana.css">
-    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130ing4">
+    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130ing5">
     <script>
         window.ADBANA_CONFIG = {
             arPublicUrl: @js(rtrim((string) env('AR_PUBLIC_URL', ''), '/')),
             arPublicBaseUrl: @js(rtrim((string) env('AR_PUBLIC_URL', ''), '/'))
         };
     </script>
-    <script src="/js/vendor/jsQR.js?v=20261130ing4"></script>
-    <script type="module" src="/js/ar-engine.js?v=20261130ing4"></script>
-    <script src="/js/carta.js?config=20261130&v=20261130ing4"></script>
+    <script src="/js/vendor/jsQR.js?v=20261130ing5"></script>
+    <script type="module" src="/js/ar-engine.js?v=20261130ing5"></script>
+    <script src="/js/carta.js?config=20261130&v=20261130ing5"></script>
     <script defer src="/js/alpine.min.js"></script>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
     <link rel="stylesheet" href="/css/carga.css?v=20261031d">
@@ -148,8 +148,8 @@
 
                         <div class="acciones-plato" :class="{ 'una-columna': !p.modelo_3d }">
                             <button type="button" class="btn" @click="abrirDetallePlato(p, $el.closest('.plato').querySelector('dialog.carta-detalle'))" x-text="t('detalles_plato')">Ver detalles</button>
-                            <button type="button" class="btn btn-ar-accion" x-show="p.modelo_3d" :aria-label="'Ver ' + p.nombre + ' en tu mesa con Realidad Aumentada'" @click="abrirAR(p, document.getElementById('mv-' + p.id))">
-                                <span class="carta-boton-texto" x-text="t('ver_en_mesa_ar')">📷 Ver en tu mesa (AR)</span>
+                            <button type="button" class="btn btn-ar-accion" x-show="p.modelo_3d" :aria-label="'Ver ' + p.nombre + ' en Realidad Aumentada'" @click="abrirAR(p, document.getElementById('mv-' + p.id))">
+                                <span class="carta-boton-texto" x-text="t('ver_en_mesa_ar')">Ver plato AR</span>
                             </button>
                         </div>
 
@@ -244,7 +244,7 @@
                                             🛒 Confirmar y agregar al pedido
                                         </button>
                                         <button type="button" class="btn carta-ar btn-ar-accion" @click="abrirAR(p, document.getElementById('mv-modal-' + p.id))">
-                                            <span class="carta-boton-texto">📷 Ver en tu mesa (AR)</span>
+                                            <span class="carta-boton-texto" x-text="t('ver_en_mesa_ar')">Ver plato AR</span>
                                         </button>
                                     </div>
                                 </div>
