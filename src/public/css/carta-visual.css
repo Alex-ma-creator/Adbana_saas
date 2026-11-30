@@ -458,8 +458,7 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
-    animation: carta-shiny 4.8s cubic-bezier(.22,.61,.36,1) infinite;
-    transition: transform 160ms cubic-bezier(.23,1,.32,1), box-shadow 160ms ease;
+    transition: transform 160ms cubic-bezier(.23,1,.32,1), box-shadow 160ms ease, background 160ms ease;
     overflow: hidden;
     isolation: isolate;
     white-space: nowrap;
@@ -467,31 +466,10 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 .carta-publica .carta-carrito-header:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px #00000022, inset 0 1px 0 #ffffff0d;
+    background: #2a2a2a;
 }
 .carta-publica .carta-carrito-header:active {
     transform: translateY(0);
-}
-.carta-publica .carta-carrito-header::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(-75deg, transparent calc(var(--carta-shiny-x) + 15%), #ffffff1c calc(var(--carta-shiny-x) + 25%), transparent calc(var(--carta-shiny-x) + 40%));
-    pointer-events: none;
-    z-index: 0;
-}
-.carta-publica .carta-carrito-header::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(-75deg, #ffffff19 calc(var(--carta-shiny-x) + 20%), #ffffffb3 calc(var(--carta-shiny-x) + 25%), #ffffff19 calc(var(--carta-shiny-x) + 100%));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
 }
 .carta-publica .carta-carrito-header .carta-carrito-icono {
     position: relative;
@@ -533,8 +511,7 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .carta-publica .carta-carrito-header { animation: none !important; }
-    .carta-publica .carta-carrito-header::before { display: none; }
+    .carta-publica .carta-carrito-header { transition: none !important; }
 }
 
 /* Selector de idioma: color mÃ¡s visible */
