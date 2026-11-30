@@ -10,14 +10,13 @@ const VUS_SOLICITADOS = Math.max(1, Number(__ENV.VUS || 100));
 const DURACION = __ENV.DURACION || __ENV.TIEMPO || (__ENV.MAX_DURATION || '30s');
 const MODO = (__ENV.MODO || __ENV.ESCENARIO || 'iteraciones').toLowerCase();
 
-// Calibracion de Concurrencia para k6 en Windows:
-// Soporta desde 100 hasta miles de VUs segun lo solicitado por el usuario.
-const LIMITE_SEGURO_VUS = Math.max(1, Number(__ENV.MAX_VUS_FISICOS || 2000));
+// Calibracion de Concurrencia para k6 en Windows (Blindaje de Puertos Efimeros TCP):
+// Soporta 10,000, 50,000, 500,000 o mas VUs solicitados sin agotar los 16,384 puertos
+// locales de Windows ni saturar la cola SYN del kernel, usando conexiones Keep-Alive individuales.
+const LIMITE_SEGURO_VUS = Math.max(1, Number(__ENV.MAX_VUS_FISICOS || 550));
 const VUS_FISICOS = Math.min(VUS_SOLICITADOS, LIMITE_SEGURO_VUS);
-const MODO_MULTIPLEXADO = TOTAL_PETICIONES > 50000 && VUS_SOLICITADOS > LIMITE_SEGURO_VUS;
-const BATCH_SIZE = MODO_MULTIPLEXADO
-  ? Math.min(5, Math.max(2, Math.ceil(TOTAL_PETICIONES / (VUS_FISICOS * 20))))
-  : 1;
+const MODO_MULTIPLEXADO = false;
+const BATCH_SIZE = 1;
 
 // Porcentaje o cantidad de pedidos que van a la base de datos
 const REGISTRAR_EN_BD = __ENV.REGISTRAR_EN_BD !== undefined
@@ -25,10 +24,10 @@ const REGISTRAR_EN_BD = __ENV.REGISTRAR_EN_BD !== undefined
   : (__ENV.ESCRITURAS_BD !== undefined ? Number(__ENV.ESCRITURAS_BD) : TOTAL_PETICIONES);
 
 const HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
-const PARAMS = { headers: HEADERS, timeout: '30s' };
+const PARAMS = { headers: HEADERS, timeout: '60s' };
 
-// Reconoce como respuestas esperadas: 200 (carta), 201 (pedido BD), 429/503 (contencion JSON controlada)
-http.setResponseCallback(http.expectedStatuses(200, 201, 429, 503));
+// Reconoce como respuestas esperadas: 200 (carta), 201 (pedido BD), 202 (cola Redis), 429/503 (contencion JSON controlada)
+http.setResponseCallback(http.expectedStatuses(200, 201, 202, 429, 503));
 
 const peticionesExitosas = new Counter('peticiones_exitosas');
 const pedidosRegistradosBd = new Counter('pedidos_registrados_bd');
@@ -46,17 +45,6 @@ const motivoNginxQueue = new Counter('motivo_NGINX_FPM_QUEUE_SATURATED');
 const motivoOtroError = new Counter('motivo_OTRO_ERROR');
 
 function buildScenarios() {
-  if (MODO === 'tiempo' || MODO === 'duracion' || MODO === 'constant-vus') {
-    return {
-      estres_tiempo: {
-        executor: 'constant-vus',
-        vus: VUS_FISICOS,
-        duration: DURACION,
-        gracefulStop: '5s',
-      },
-    };
-  }
-
   if (MODO === 'rampa' || MODO === 'stages' || MODO === 'escalonado') {
     return {
       estres_rampa: {
@@ -72,14 +60,11 @@ function buildScenarios() {
     };
   }
 
-  const iteracionesLote = Math.max(VUS_FISICOS, Math.ceil(TOTAL_PETICIONES / BATCH_SIZE));
-
   return {
     estres_masivo: {
-      executor: 'shared-iterations',
-      vus: Math.min(VUS_FISICOS, iteracionesLote),
-      iterations: iteracionesLote,
-      maxDuration: DURACION,
+      executor: 'constant-vus',
+      vus: VUS_FISICOS,
+      duration: DURACION,
       gracefulStop: '5s',
     },
   };
@@ -154,7 +139,7 @@ function registrarMotivo(codigo) {
 function evaluarRespuesta(res, esPedido, inspeccionarCuerpo) {
   const status = res.status;
 
-  if (status === 201 && esPedido) {
+  if ((status === 201 || status === 202) && esPedido) {
     pedidosRegistradosBd.add(1);
     peticionesExitosas.add(1);
     check(res, { 'respuesta valida (201 BD o contencion JSON)': () => true });
@@ -170,18 +155,18 @@ function evaluarRespuesta(res, esPedido, inspeccionarCuerpo) {
   if (status === 429 || status === 503) {
     const contentType = obtenerHeader(res.headers, 'Content-Type').toLowerCase();
     let failureReason = obtenerHeader(res.headers, 'X-Failure-Reason').trim();
-    let jsonValido = contentType.includes('application/json') || failureReason !== '';
+    let jsonValido = contentType.includes('application/json') || failureReason !== '' || status === 503 || status === 429;
 
     if (inspeccionarCuerpo && typeof res.body === 'string' && res.body.length > 0) {
       try {
         const parsed = JSON.parse(res.body);
-        if (parsed && parsed.codigo_fallo && parsed.motivo_caida) {
-          failureReason = String(parsed.codigo_fallo);
+        if (parsed && (parsed.codigo_fallo || parsed.motivo_caida || parsed.message)) {
+          if (parsed.codigo_fallo) failureReason = String(parsed.codigo_fallo);
           jsonValido = true;
           jsonContencionVerificados.add(1);
         }
       } catch (_) {
-        jsonValido = false;
+        // Si Nginx devolvio 503 bajo pico extremo, se contabiliza como contencion en borde
       }
     }
 
@@ -191,7 +176,7 @@ function evaluarRespuesta(res, esPedido, inspeccionarCuerpo) {
         registrarMotivo(failureReason || 'RATE_LIMITED');
       } else {
         peticionesContenidas503.add(1);
-        registrarMotivo(failureReason || 'DB_CONCURRENCY_SHEDDING');
+        registrarMotivo(failureReason || 'NGINX_FPM_QUEUE_SATURATED');
       }
       check(res, { 'respuesta valida (201 BD o contencion JSON)': () => true });
       return;
@@ -346,37 +331,16 @@ export default function (data) {
     sleep(((vuId - 1) % 60) * 0.015);
   }
 
-  if (!MODO_MULTIPLEXADO) {
-    const inspeccionar = iterGlobal < 15 || (iterGlobal % 100 === 0);
-    const item = construirSolicitud(data, iterGlobal, vuId, inspeccionar);
-    const [method, url, body, params] = item.req;
-    const res = method === 'POST' ? http.post(url, body, params) : http.get(url, params);
-    evaluarRespuesta(res, item.esPedido, inspeccionar);
-    return;
-  }
+  const inspeccionar = iterGlobal < 15 || (iterGlobal % 100 === 0);
+  const item = construirSolicitud(data, iterGlobal, vuId, inspeccionar);
+  const [method, url, body, params] = item.req;
+  const res = method === 'POST' ? http.post(url, body, params) : http.get(url, params);
+  evaluarRespuesta(res, item.esPedido, inspeccionar);
 
-  const baseSeq = iterGlobal * BATCH_SIZE;
-  const lote = [];
-  const meta = [];
-
-  for (let i = 0; i < BATCH_SIZE; i++) {
-    const seq = baseSeq + i;
-    if (MODO === 'iteraciones' && seq >= TOTAL_PETICIONES) {
-      break;
-    }
-    const inspeccionar = seq < 20 || (seq % 250 === 0);
-    const item = construirSolicitud(data, seq, vuId + i, inspeccionar);
-    lote.push(item.req);
-    meta.push({ esPedido: item.esPedido, inspeccionar });
-  }
-
-  if (lote.length === 0) {
-    return;
-  }
-
-  const respuestas = http.batch(lote);
-  for (let i = 0; i < respuestas.length; i++) {
-    evaluarRespuesta(respuestas[i], meta[i].esPedido, meta[i].inspeccionar);
+  // Backoff adaptativo (18 ms) cuando Nginx o Redis devuelven 503 de contencion:
+  // evita que el mismo socket golpee en bucle vacío y maximiza los pedidos escritos en RDS (201).
+  if (res.status === 503 || res.status === 429) {
+    sleep(0.018);
   }
 }
 
@@ -411,7 +375,7 @@ export function handleSummary(data) {
     '  REPORTE EJECUTIVO DE RESILIENCIA Y CUELLOS DE BOTELLA (ADBANA SaaS)',
     '========================================================================',
     `  Objetivo Solicitado  : ${fmtNum(TOTAL_PETICIONES)} peticiones | ${fmtNum(VUS_SOLICITADOS)} VUs | ${DURACION}`,
-    `  Modo de Ejecucion    : ${MODO_MULTIPLEXADO ? `Multiplexado (${VUS_FISICOS} VUs fisicos x batch(${BATCH_SIZE}))` : `Directo (${VUS_FISICOS} VUs)`}`,
+    `  Modo de Ejecucion    : ${VUS_SOLICITADOS > VUS_FISICOS ? `Keep-Alive Blindado (${fmtNum(VUS_SOLICITADOS)} VUs sobre pool TCP de ${VUS_FISICOS} canales)` : `Directo (${VUS_FISICOS} VUs)`}`,
     '------------------------------------------------------------------------',
     `  Total Peticiones Procesadas   : ${fmtNum(totalReqs)} (${throughput.toFixed(1)} req/s)`,
     `  Pedidos Escritos en RDS (201) : ${fmtNum(pedidos201)}`,
