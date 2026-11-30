@@ -1,5 +1,12 @@
 const ADBANA_I18N_CARTA = {
     es: {
+        pedir_plato: 'Pedir plato',
+        detalles_plato: 'Ver detalles',
+        ver_plato: 'Ver plato',
+        cargando_modelo: 'Cargando vista 3D…',
+        error_modelo: 'No pudimos cargar el modelo 3D. Cierra la ficha y vuelve a intentarlo. Puedes seguir pidiendo con la foto.',
+        guia_modelo: 'Arrastra para girar el plato.',
+        cerrar: 'Cerrar',
         titulo_carta: 'Carta',
         cambiar_idioma: 'Cambiar idioma',
         cargando_carta: 'Cargando carta…',
@@ -68,6 +75,13 @@ const ADBANA_I18N_CARTA = {
         wa_por: ' por ',
     },
     en: {
+        pedir_plato: 'Order dish',
+        detalles_plato: 'View details',
+        ver_plato: 'View dish',
+        cargando_modelo: 'Loading 3D view…',
+        error_modelo: 'We could not load the 3D model. Close these details and try again. You can still order using the photo.',
+        guia_modelo: 'Drag to rotate the dish.',
+        cerrar: 'Close',
         titulo_carta: 'Menu',
         cambiar_idioma: 'Change language',
         cargando_carta: 'Loading menu…',
@@ -136,6 +150,13 @@ const ADBANA_I18N_CARTA = {
         wa_por: ' for ',
     },
     pt: {
+        pedir_plato: 'Pedir prato',
+        detalles_plato: 'Ver detalhes',
+        ver_plato: 'Ver prato',
+        cargando_modelo: 'Carregando vista 3D…',
+        error_modelo: 'Não foi possível carregar o modelo 3D. Feche os detalhes e tente novamente. Você pode continuar pedindo pela foto.',
+        guia_modelo: 'Arraste para girar o prato.',
+        cerrar: 'Fechar',
         titulo_carta: 'Cardápio',
         cambiar_idioma: 'Alterar idioma',
         cargando_carta: 'Carregando cardápio…',
@@ -204,6 +225,13 @@ const ADBANA_I18N_CARTA = {
         wa_por: ' no valor de ',
     },
     fr: {
+        pedir_plato: 'Commander',
+        detalles_plato: 'Voir les détails',
+        ver_plato: 'Voir le plat',
+        cargando_modelo: 'Chargement de la vue 3D…',
+        error_modelo: 'Le modèle 3D n’a pas pu être chargé. Fermez la fiche et réessayez. Vous pouvez commander avec la photo.',
+        guia_modelo: 'Faites glisser pour tourner le plat.',
+        cerrar: 'Fermer',
         titulo_carta: 'Menu',
         cambiar_idioma: 'Changer de langue',
         cargando_carta: 'Chargement du menu…',
@@ -294,6 +322,13 @@ document.addEventListener('alpine:init', () => {
             error: '',
             restaurante: null,
             categorias: [],
+            categoriaSeleccionada: null,
+            detalleActivo: null,
+            estadoModelo: 'cargando',
+            get categoriaActual() {
+                return this.categorias.find(c => String(c.id ?? 'otros') === this.categoriaSeleccionada) || this.categorias[0] || null;
+            },
+            get categoriasVisibles() { return this.categoriaActual ? [this.categoriaActual] : []; },
             carrito: {},
             abierto: false,
             enviando: false,
@@ -590,6 +625,8 @@ document.addEventListener('alpine:init', () => {
 
             abrirDetallePlato(p, dlgEl) {
                 this.avisoFallback3D = '';
+                this.detalleActivo = p ? p.id : null;
+                this.estadoModelo = 'cargando';
                 const dlg = dlgEl || (p && p.id !== undefined ? document.getElementById('dlg-detalle-' + p.id) : null);
                 if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
                     dlg.showModal();
@@ -606,12 +643,36 @@ document.addEventListener('alpine:init', () => {
             },
 
             cerrarDetallePlato(p, dlgEl) {
+                this.detalleActivo = null;
                 if (window.AdbanaQRAR && typeof window.AdbanaQRAR.desmontarVisorModal3D === 'function') {
                     window.AdbanaQRAR.desmontarVisorModal3D();
                 }
                 const dlg = dlgEl || (p && p.id !== undefined ? document.getElementById('dlg-detalle-' + p.id) : null);
                 if (dlg && dlg.open && typeof dlg.close === 'function') {
                     dlg.close();
+                }
+            },
+
+            abrirPedido() {
+                this.abierto = true;
+                this.$nextTick(() => this.$refs.tituloPedido?.focus?.());
+            },
+
+            cerrarPedido() {
+                this.abierto = false;
+                if (this.unidades > 0) this.$nextTick(() => this.$refs.barraPedido?.focus?.());
+            },
+
+            atraparFocoPedido(event) {
+                if (!this.$refs.formPedido) return;
+                const campos = Array.from(this.$refs.formPedido.querySelectorAll('button,input,select,textarea,a[href]'))
+                    .filter(el => !el.disabled && el.getClientRects().length);
+                if (!campos.length) return;
+                const primero = campos[0], ultimo = campos[campos.length - 1];
+                if (event.shiftKey && (event.target === primero || !campos.includes(event.target))) {
+                    event.preventDefault(); ultimo.focus();
+                } else if (!event.shiftKey && event.target === ultimo) {
+                    event.preventDefault(); primero.focus();
                 }
             },
 
