@@ -63,7 +63,7 @@ class ConfiguracionRestauranteTest extends TestCase
             $this->putJson('/api/configuracion', $this->configuracion())->assertOk()->assertJsonCount(3, 'mesas')->assertJsonPath('restaurante.configuracion.modalidades', ['mesa', 'recojo']);
         }
         $this->assertDatabaseCount('mesas', 3);
-        $this->getJson('/api/restaurantes')->assertOk()->assertJsonPath('total', 0);
+        $this->getJson('/api/restaurantes')->assertOk()->assertJsonPath('total', 1);
         $this->putJson('/api/configuracion', $this->configuracion(['cantidad_mesas' => 1]))->assertOk()->assertJsonCount(3, 'mesas');
     }
 

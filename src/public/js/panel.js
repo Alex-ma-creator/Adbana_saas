@@ -913,7 +913,7 @@ document.addEventListener('alpine:init', () => {
 
             menuAbierto: false, perfilAbierto: false, avisosAbiertos: false, notificaciones: [], dashboard: null, ultimaActualizacion: '', busquedaGlobal: '', filtroPedidos: '', tema: localStorage.getItem('adbana:tema') || 'light', perfil: {name:'',email:'',current_password:'',password:'',password_confirmation:''}, registro: false, nombre: '', restauranteNombre: '', email: '', password: '', tab: 'venta', busy: false, cargando: false, consultasBackend: 0, cargaVersion: 0, cajaEnCurso: null, error: '', aviso: '',
 
-            productos: [], categorias: [], pedidos: [], pagina: 1, ultima: 1, q: '',
+            productos: [], categorias: [], pedidos: [], pagina: 1, ultima: 1, q: '', categoriaActiva: null,
 
             caja: null, resumen: null, cierre: null, reporte: null, fecha: new Date().toLocaleDateString('en-CA'),
 
@@ -1413,7 +1413,7 @@ document.addEventListener('alpine:init', () => {
 
                 const [productos, categorias] = await Promise.all([
 
-                    this.api('/productos?q=' + encodeURIComponent(this.q) + '&page=' + this.pagina + (tab==='venta'?'&venta=1':'')), this.api('/categorias'),
+                    this.api('/productos?q=' + encodeURIComponent(this.q) + '&page=' + this.pagina + (tab==='venta'?'&venta=1':'') + (tab==='venta' && this.categoriaActiva ? '&categoria_id=' + this.categoriaActiva : '')), this.api('/categorias'),
 
                     this.user.permisos.caja ? this.cargarCaja() : Promise.resolve(),
 
@@ -1577,6 +1577,15 @@ document.addEventListener('alpine:init', () => {
             },
 
             quitar(p) { if (this.busy || this.cargando) return; if (--this.carrito[p.id].cantidad <= 0) delete this.carrito[p.id]; this.clave = ''; },
+
+            filtrarCategoria(id) {
+                if (this.busy || this.cargando) return;
+                const nuevo = id ?? null;
+                if (this.categoriaActiva === nuevo) return;
+                this.categoriaActiva = nuevo; this.pagina = 1; this.accion(() => this.actualizar());
+            },
+
+            vaciarCarrito() { if (this.busy || this.cargando) return; this.carrito = {}; this.clave = ''; },
 
             async guardarVenta(cobrar) {
 

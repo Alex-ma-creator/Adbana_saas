@@ -11,7 +11,7 @@ class CatalogoRestaurantesController extends Controller
     public function index(Request $request): JsonResponse
     {
         $request->validate(['q' => ['nullable', 'string', 'max:100'], 'comida' => ['nullable', 'string', 'max:60']]);
-        $restaurantes = Restaurante::where('activo', true)->when(! $request->boolean('directorio'), fn ($query) => $query->where('publicado', true))
+        $restaurantes = Restaurante::where('activo', true)
             ->when($request->filled('q'), fn ($query) => $query->whereLike('nombre', '%'.$request->string('q').'%'))
             ->when($request->filled('comida'), function ($query) use ($request) {
                 $termino = '%'.$request->string('comida').'%';

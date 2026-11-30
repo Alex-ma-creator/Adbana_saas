@@ -1,9 +1,9 @@
 <!doctype html>
 
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>Tu espacio | Adbana</title><link rel="icon" type="image/svg+xml" href="/images/adbana-logo.svg"><link rel="stylesheet" href="/css/panel.css?v=20261117-card-depth9"><script src="/js/qrcode-2.0.4.js"></script>@if (is_file(public_path('build/manifest.json')) && array_key_exists('resources/js/panel.js', json_decode(file_get_contents(public_path('build/manifest.json')), true) ?? []))
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>Tu espacio | Adbana</title><link rel="icon" type="image/svg+xml" href="/images/adbana-logo.svg"><link rel="stylesheet" href="/css/panel.css?v=20261130-pos1"><script src="/js/qrcode-2.0.4.js"></script>@if (is_file(public_path('build/manifest.json')) && array_key_exists('resources/js/panel.js', json_decode(file_get_contents(public_path('build/manifest.json')), true) ?? []))
     @vite('resources/js/panel.js')
 @else
-    <script src="/js/panel.js?v=20261117-consultas2"></script>
+    <script src="/js/panel.js?v=20261130-pos1"></script>
     <script defer src="/js/alpine.min.js"></script>
 @endif<link rel="stylesheet" href="/css/carga.css?v=20261031d"><link rel="stylesheet" href="/css/operacion.css?v=20261031"><link rel="stylesheet" href="/css/carta-visual.css?v=editor-compacto2"></head>
 
@@ -213,21 +213,51 @@
     </div></template>
 </dialog><h2 x-text="user.name"></h2><span class="pill" x-text="rolNombre"></span><p class="muted" x-text="user.restaurante?.nombre"></p><div class="sep"></div><p><span x-text="t('perfil_desc1')">Un perfil para tu trabajo diario.</span><br><span x-text="t('perfil_desc2')">Tu rol lo administra el restaurante.</span></p></article><form class="card" @submit.prevent="guardarPerfil()"><h2 x-text="t('tu_info')">Tu información</h2><p class="muted" x-text="t('manten_datos')">Mantén tus datos al día.</p><label><span x-text="t('lbl_nombre')">Nombre</span><input x-model="perfil.name" maxlength="120" autocomplete="name" required @input="perfil.name = $event.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, '')"></label><label><span x-text="t('lbl_correo')">Correo</span><input type="email" x-model="perfil.email" autocomplete="email" required></label><div class="sep"></div><h3 x-text="t('seguridad_cuenta')">Seguridad de tu cuenta</h3><p class="muted" x-text="t('seguridad_desc')">Para cambiar el correo o la contraseña, confirma tu contraseña actual.</p><label><span x-text="t('lbl_pass_actual')">Contraseña actual</span><input type="password" x-model="perfil.current_password" autocomplete="current-password"></label><div class="form-grid"><label><span x-text="t('lbl_pass_nueva')">Nueva contraseña</span><input type="password" x-model="perfil.password" minlength="8" autocomplete="new-password"></label><label><span x-text="t('lbl_pass_conf')">Confirmar nueva contraseña</span><input type="password" x-model="perfil.password_confirmation" minlength="8" autocomplete="new-password"></label></div><button class="primary" :disabled="cargando || (busy)" x-text="t('btn_guardar_cambios')">Guardar cambios</button></form></section>
 
-<section x-show="tab==='venta'" class="cols pos-layout"><div class="card catalog-card"><h2 x-text="t('pos_titulo')">Punto de venta</h2><form class="row" @submit.prevent="pagina=1;accion(()=>actualizar())"><input :aria-label="t('pos_buscar_aria')" x-model="q" :placeholder="t('pos_buscar_ph')"><button x-text="t('btn_buscar')">Buscar</button></form>
+<section x-show="tab==='venta'" class="cols pos-layout">
 
-<div class="empty-state" x-show="!productos.length"><svg class="icon " aria-hidden="true"><use href="/images/panel-icons.svg#food"></use></svg><h3 x-text="t('pos_vacio_h')">Tu carta empieza aquí</h3><p x-text="t('pos_vacio_p')">No hay productos para mostrar con esta búsqueda.</p><button class="primary" x-show="user.permisos.productos" @click="ir('productos')" x-text="t('btn_agregar_prod')">Agregar productos</button></div><div class="grid product-grid"><template x-for="p in productos" :key="p.id"><button class="product" :disabled="cargando || (busy || !p.activo || (p.stock_disponible ?? p.stock)<1)" @click="agregar(p)"><span class="product-visual"><template x-if="p.imagen"><img :src="p.imagen" alt="" loading="lazy"></template><span x-show="!p.imagen"><svg class="icon " aria-hidden="true"><use href="/images/panel-icons.svg#food"></use></svg></span><span class="product-add">+</span></span><strong x-text="p.nombre"></strong><span class="product-price" x-text="money(p.precio)"></span><small x-text="p.activo ? t('stock_lbl')+(p.stock_disponible ?? p.stock) : t('inactivo')"></small></button></template></div>
+<div class="card catalog-card">
 
-<div class="row"><button :disabled="cargando || (pagina<=1 || busy)" @click="pagina--;accion(()=>actualizar())" x-text="t('btn_anterior')">Anterior</button><small x-text="pagina+' / '+ultima"></small><button :disabled="cargando || (pagina>=ultima || busy)" @click="pagina++;accion(()=>actualizar())" x-text="t('btn_siguiente')">Siguiente</button></div></div>
+    <div class="pos-head">
 
-<div class="card cart-card"><div class="card-heading"><h2 x-text="t('pedido_actual')">Pedido actual</h2><span class="count-chip" x-text="lineas.length+' '+t('productos_count')"></span></div><p x-show="!lineas.length" class="muted" x-text="t('pos_sel_prod')">Selecciona productos para comenzar.</p><template x-for="p in lineas" :key="p.id"><div class="row"><span x-text="p.nombre"></span><div class="actions"><button :disabled="cargando || (busy)" @click="quitar(p)" :aria-label="t('quitar_aria')+p.nombre">−</button><span x-text="p.cantidad"></span><button :disabled="cargando || (busy)" @click="agregar(p)" :aria-label="t('agregar_aria')+p.nombre">+</button></div><strong x-text="money(p.precio*p.cantidad)"></strong></div></template>
+        <div class="pos-head-copy"><h2 x-text="t('pos_titulo')">Punto de venta</h2><p>Elige por categoría, revisa el stock y arma el pedido.</p></div>
 
-<div class="sep"></div><div class="row"><strong x-text="t('th_total')">Total</strong><span class="tot" x-text="money(total)"></span></div>
+        <button type="button" class="pos-new-product" x-show="user.permisos.productos" @click="ir('productos')"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#box"></use></svg><span>Nuevo producto</span></button>
+
+    </div>
+
+    <form class="pos-search" role="search" @submit.prevent="pagina=1;accion(()=>actualizar())"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#search"></use></svg><input :aria-label="t('pos_buscar_aria')" x-model="q" :placeholder="t('pos_buscar_ph')" autocomplete="off"><button type="button" class="pos-search-clear" x-show="q" @click="q='';pagina=1;accion(()=>actualizar())" aria-label="Limpiar búsqueda">×</button><button type="submit" class="pos-search-submit" x-text="t('btn_buscar')">Buscar</button></form>
+
+    <div class="pos-cats" role="tablist" aria-label="Categorías"><button type="button" class="pos-cat" role="tab" :aria-selected="!categoriaActiva" :class="{'is-active': !categoriaActiva}" @click="filtrarCategoria(null)">Todas</button><template x-for="c in categorias" :key="c.id"><button type="button" class="pos-cat" role="tab" :aria-selected="categoriaActiva===c.id" :class="{'is-active': categoriaActiva===c.id}" @click="filtrarCategoria(c.id)" x-text="c.nombre"></button></template></div>
+
+    <div class="empty-state" x-show="!productos.length"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#food"></use></svg><h3 x-text="t('pos_vacio_h')">Tu carta empieza aquí</h3><p x-text="t('pos_vacio_p')">No hay productos para mostrar con esta búsqueda.</p><button class="primary" x-show="user.permisos.productos" @click="ir('productos')" x-text="t('btn_agregar_prod')">Agregar productos</button></div>
+
+    <div class="grid product-grid"><template x-for="p in productos" :key="p.id"><button class="product" :class="{'is-in-cart': carrito[p.id]}" :disabled="cargando || (busy || !p.activo || (p.stock_disponible ?? p.stock)<1)" @click="agregar(p)" :title="p.nombre"><span class="product-visual"><template x-if="p.imagen"><img :src="p.imagen" alt="" loading="lazy"></template><span x-show="!p.imagen"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#food"></use></svg></span><span class="product-low" x-show="(p.stock_disponible ?? p.stock) < 10 && (p.stock_disponible ?? p.stock) > 0" x-text="'Quedan ' + (p.stock_disponible ?? p.stock)"></span><span class="product-add" x-show="!carrito[p.id]" aria-hidden="true">+</span><span class="product-qty" x-show="carrito[p.id]" x-text="carrito[p.id]?.cantidad" aria-hidden="true"></span></span><strong x-text="p.nombre"></strong><span class="product-price" x-text="money(p.precio)"></span><small class="product-stock" :class="{'is-low': (p.stock_disponible ?? p.stock) < 10}" x-text="p.activo ? t('stock_lbl')+(p.stock_disponible ?? p.stock) : t('inactivo')"></small></button></template></div>
+
+    <div class="row"><button :disabled="cargando || (pagina<=1 || busy)" @click="pagina--;accion(()=>actualizar())" x-text="t('btn_anterior')">Anterior</button><small x-text="pagina+' / '+ultima"></small><button :disabled="cargando || (pagina>=ultima || busy)" @click="pagina++;accion(()=>actualizar())" x-text="t('btn_siguiente')">Siguiente</button></div>
+
+</div>
+
+<div class="card cart-card">
+
+    <div class="card-heading"><div><h2 x-text="t('pedido_actual')">Pedido actual</h2><p class="pos-cart-hint">Revisa cantidades antes de cobrar.</p></div><span class="count-chip" x-text="lineas.length+' '+t('productos_count')"></span></div>
+
+    <div class="pos-cart-empty" x-show="!lineas.length"><svg class="icon" aria-hidden="true"><use href="/images/panel-icons.svg#bag"></use></svg><p x-text="t('pos_sel_prod')">Selecciona productos para comenzar.</p></div>
+
+    <div class="pos-lines" x-show="lineas.length"><template x-for="p in lineas" :key="p.id"><div class="pos-line"><div class="pos-line-copy"><strong x-text="p.nombre"></strong><small x-text="money(p.precio)+' c/u'"></small></div><div class="pos-stepper"><button type="button" :disabled="cargando || busy" @click="quitar(p)" :aria-label="t('quitar_aria')+(p.nombre||'')">−</button><span x-text="p.cantidad"></span><button type="button" :disabled="cargando || busy || p.cantidad >= Math.min(p.stock_disponible ?? p.stock, 100)" @click="agregar(p)" :aria-label="t('agregar_aria')+(p.nombre||'')">+</button></div><strong class="pos-line-total" x-text="money(p.precio*p.cantidad)"></strong></div></template><button type="button" class="pos-clear" @click="vaciarCarrito()">Vaciar pedido</button></div>
+
+    <div class="sep"></div><div class="pos-total"><span x-text="t('th_total')">Total</span><strong x-text="money(total)"></strong></div>
 
 <label><span x-text="t('th_cliente')">Cliente</span><input x-model="cliente" maxlength="120" :disabled="cargando || (busy)" @input="cliente = $event.target.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]/g, '')"></label><label><span x-text="t('th_atencion')">Atención</span><select x-model="tipo" :disabled="cargando || (busy)"><option x-show="modalidades.includes('recojo')" value="recojo" x-text="t('tipo_recojo')">Mostrador / para llevar</option><option x-show="modalidades.includes('mesa')" value="mesa" x-text="t('tipo_mesa')">En mesa</option><option x-show="modalidades.includes('delivery')" value="delivery" x-text="t('tipo_delivery')">Delivery</option></select></label>
 
 <label x-show="tipo==='mesa'"><span x-text="t('lbl_mesa')">Mesa</span><input x-model="mesa" maxlength="20" :disabled="cargando || (busy)"></label><label x-show="tipo==='delivery'"><span x-text="t('lbl_direccion')">Dirección</span><input x-model="direccion" maxlength="255" :disabled="cargando || (busy)"></label><label x-show="tipo==='delivery'"><span x-text="t('lbl_telefono')">Teléfono</span><input type="tel" inputmode="numeric" pattern="[0-9]*" x-model="telefono" maxlength="15" :disabled="cargando || (busy)" @keydown="if (['e', 'E', '+', '-', '.'].includes($event.key)) $event.preventDefault()" @input="telefono = $event.target.value.replace(/[^0-9]/g, '').slice(0, 15)"></label><label><span x-text="t('lbl_notas')">Notas</span><textarea x-model="notas" maxlength="500" :disabled="cargando || (busy)"></textarea></label>
 
-<button x-show="user.permisos.caja" class="primary wide" :disabled="cargando || (busy || !lineas.length || !caja)" @click="guardarVenta(true)" x-text="t('btn_reg_cobrar')">Registrar y cobrar</button><button class="wide" :disabled="cargando || (busy || !lineas.length)" @click="guardarVenta(false)" x-text="t('btn_enviar_cocina')">Enviar pedido a cocina</button><p class="muted" x-show="user.permisos.caja && !caja" x-text="t('aviso_abrir_caja')">Abre tu turno en «Mi caja» para cobrar.</p></div></section>
+    <div class="pos-caja-alert" x-show="user.permisos.caja && !caja"><span x-text="t('aviso_abrir_caja')">Abre tu turno en «Mi caja» para cobrar.</span><button type="button" @click="ir('caja')">Abrir caja</button></div>
+
+    <button x-show="user.permisos.caja" class="primary wide pos-pay" :disabled="cargando || (busy || !lineas.length || !caja)" @click="guardarVenta(true)"><span x-text="t('btn_reg_cobrar')">Registrar y cobrar</span><strong x-text="money(total)"></strong></button><button class="wide" :disabled="cargando || (busy || !lineas.length)" @click="guardarVenta(false)" x-text="t('btn_enviar_cocina')">Enviar pedido a cocina</button>
+
+</div>
+
+</section>
 
 
 
