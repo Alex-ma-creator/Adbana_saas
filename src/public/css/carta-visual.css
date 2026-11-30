@@ -430,6 +430,104 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 .solo-lectores { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip-path:inset(50%); white-space:nowrap!important; border:0!important; }
 @media(max-width:580px) { .carta-publica .encabezado { padding-block:18px; } }
 
+/* Carrito flotante superior derecho */
+.carta-publica .carta-carrito-flotante {
+    position: fixed;
+    top: 18px;
+    right: clamp(18px, 4vw, 72px);
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px 10px 14px;
+    border-radius: 999px;
+    background: #181818;
+    color: #fff;
+    border: 1px solid #414141;
+    box-shadow: 0 4px 16px #00000025, inset 0 1px 0 #ffffff0d;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    animation: carta-shiny 4.8s cubic-bezier(.22,.61,.36,1) infinite;
+    transition: transform 160ms cubic-bezier(.23,1,.32,1), box-shadow 160ms ease;
+    overflow: hidden;
+    isolation: isolate;
+}
+.carta-publica .carta-carrito-flotante:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px #00000030, inset 0 1px 0 #ffffff0d;
+}
+.carta-publica .carta-carrito-flotante:active {
+    transform: translateY(0);
+}
+.carta-publica .carta-carrito-flotante::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(-75deg, transparent calc(var(--carta-shiny-x) + 15%), #ffffff1c calc(var(--carta-shiny-x) + 25%), transparent calc(var(--carta-shiny-x) + 40%));
+    pointer-events: none;
+    z-index: 0;
+}
+.carta-publica .carta-carrito-flotante::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(-75deg, #ffffff19 calc(var(--carta-shiny-x) + 20%), #ffffffb3 calc(var(--carta-shiny-x) + 25%), #ffffff19 calc(var(--carta-shiny-x) + 100%));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+.carta-publica .carta-carrito-icono {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    color: #fff;
+}
+.carta-publica .carta-carrito-cantidad {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #ef4839;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+.carta-publica .carta-carrito-total {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+}
+@media (max-width: 580px) {
+    .carta-publica .carta-carrito-flotante {
+        top: 12px;
+        right: 12px;
+        padding: 8px 12px 8px 10px;
+        gap: 8px;
+    }
+    .carta-publica .carta-carrito-total {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .carta-publica .carta-carrito-flotante { animation: none !important; }
+    .carta-publica .carta-carrito-flotante::before { display: none; }
+}
+
 /* Shiny Button reference: Magic UI. Adapted to the existing CSS interface. */
 @property --carta-shiny-x {
     syntax:'<percentage>';
