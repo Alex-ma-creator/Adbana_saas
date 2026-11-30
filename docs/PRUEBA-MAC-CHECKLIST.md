@@ -35,11 +35,15 @@ Editar `Configs/Local.xcconfig`:
 
 ```xcconfig
 DEVELOPMENT_TEAM = TU_TEAM_ID
+ADBANA_BUNDLE_ID = pe.edu.tecsup.adbana.ar.tunombre
 ADBANA_API_BASE_URL = http:/$()/192.168.0.104:8080
 ```
 
 - `DEVELOPMENT_TEAM`: tu Team ID de Apple (Xcode → Settings → Accounts).
+- `ADBANA_BUNDLE_ID`: cámbialo por uno propio (evita choques con el de tu compañero).
 - `http:/$()/` es el truco del repo para que `//` no se lea como comentario.
+- `Local.xcconfig` se incluye **al final** de `Debug.xcconfig` y `Release.xcconfig`,
+  por lo que **sobrescribe** la URL base en ambos. No hace falta tocar esos archivos.
 - **No** subas `Local.xcconfig` (ya está en `.gitignore`).
 
 - [ ] Archivo creado con la IP correcta.
@@ -48,11 +52,19 @@ ADBANA_API_BASE_URL = http:/$()/192.168.0.104:8080
 
 ## 2. Compilar en Debug
 
+**Requisitos:** macOS con Xcode 16+ (la app usa iOS 18 como mínimo).
+La primera vez, Xcode descarga dependencias de Firebase por SPM (2-5 min).
+
 - [ ] Abrir `AdbanaAR.xcodeproj` en Xcode.
-- [ ] Esquema **AdbanaAR**, configuración **Debug**, destino un **simulador de iPhone**.
+- [ ] Esperar a que diga **"Resolving Package Dependencies"** y termine.
+- [ ] Esquema **AdbanaAR**, configuración **Debug**, destino un **simulador de iPhone** (p. ej. iPhone 16).
 - [ ] `Cmd + R` → la app abre sin errores de compilación.
 
-En el simulador, `localhost` sería la Mac; por eso usamos la IP LAN de la PC.
+**Notas:**
+- En el simulador, `localhost` es la Mac; por eso usamos la IP LAN de la PC.
+- `GoogleService-Info.plist` no está en el repo (está en `.gitignore`). La app lo
+  tolera: si falta, Firebase se desactiva solo y no rompe el arranque.
+- Si ves un error de firma, revisa `DEVELOPMENT_TEAM` en `Local.xcconfig`.
 
 ---
 
@@ -85,6 +97,7 @@ En el simulador, `localhost` sería la Mac; por eso usamos la IP LAN de la PC.
 Solo cuando la nube tenga restaurante publicado:
 
 ```xcconfig
+# En Configs/Local.xcconfig (sobrescribe Debug y Release)
 ADBANA_API_BASE_URL = https:/$()/3.143.255.64.nip.io
 ```
 
@@ -93,6 +106,25 @@ ADBANA_API_BASE_URL = https:/$()/3.143.255.64.nip.io
 - [ ] Compilar en **Release** (Archive) y repetir los pasos 3 y 4.
 
 Una URL `http://` remota es rechazada por `AppConfig`; en la nube **debe** ser `https://`.
+No es necesario tocar `Release.xcconfig`: `Local.xcconfig` lo sobrescribe.
+
+---
+
+## 6. Compilar sin abrir Xcode (línea de comandos)
+
+```bash
+# Compilar para simulador
+xcodebuild -project AdbanaAR.xcodeproj -scheme AdbanaAR \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  -configuration Debug build
+
+# Correr los tests
+xcodebuild test -project AdbanaAR.xcodeproj -scheme AdbanaAR \
+  -destination 'platform=iOS Simulator,name=iPhone 16'
+```
+
+Si el build termina con `** BUILD SUCCEEDED **`, la app compila.
+Para generar el `.ipa` (Release), usa `xcodebuild archive` y luego `xcodebuild -exportArchive`.
 
 ---
 
