@@ -431,10 +431,18 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 @media(max-width:580px) { .carta-publica .encabezado { padding-block:18px; } }
 
 /* Carrito en el header (junto al selector de idioma) */
+.carta-publica .encabezado-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
 .carta-publica .encabezado-acciones {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .carta-publica .carta-carrito-header {
