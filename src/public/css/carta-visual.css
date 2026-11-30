@@ -363,6 +363,7 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 .carta-publica .acciones-plato .btn-ar-accion { background:#f3f3f0; }
 .carta-publica .cantidad-plato { margin:14px 18px 0; justify-content:flex-end; min-height:44px; }
 .carta-publica .redondo { min-width:44px; width:auto; padding:0 12px; height:44px; border-radius:8px; font-size:17px; border-color:#ccc; background:white; }
+.carta-publica .cantidad-plato .redondo { font-weight:600; }
 .carta-publica .cantidad-plato .redondo:last-child { background:#181818; border-color:#181818; color:white; font-size:14px; font-weight:650; }
 .carta-publica .btn, .carta-publica .btn-sec { min-height:46px; border-radius:8px; font-size:14px; }
 .carta-publica button:hover { filter:brightness(.94); }

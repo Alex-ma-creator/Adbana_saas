@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#181818">
     <title>Carta | Adbana</title>
     <link rel="stylesheet" href="/css/adbana.css">
-    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130minus">
+    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130menos2">
     <script>
         window.ADBANA_CONFIG = {
             arPublicUrl: @js(rtrim((string) env('AR_PUBLIC_URL', ''), '/')),
