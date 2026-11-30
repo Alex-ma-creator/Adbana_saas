@@ -103,14 +103,12 @@ await check("2/5 restaurantes", async () => {
   if (slug) {
     const encontrado = lista.find((x) => x.slug === slug);
     if (encontrado) {
-      ok(`restaurantes 200 — "${slug}" publicado (${lista.length} en catálogo)`);
+      ok(`restaurantes 200 — "${slug}" activo (${lista.length} en catálogo)`);
     } else {
-      // La app también abre por código/QR aunque no esté publicado; solo no aparece en el buscador.
-      warn(`restaurantes 200 — "${slug}" NO está publicado: no saldrá en el buscador, pero la app puede abrirlo por código/QR`);
-      info("para que aparezca en el buscador: UPDATE restaurantes SET publicado = true ...");
+      warn(`restaurantes 200 — "${slug}" NO encontrado (inactivo o no existe)`);
     }
   } else {
-    expect(lista.length > 0, "no hay restaurantes publicados (publicado=true)");
+    expect(lista.length > 0, "no hay restaurantes activos");
     slug = lista[0].slug;
     ok(`restaurantes 200 — usando "${slug}" (${lista.length} en catálogo)`);
   }
