@@ -606,10 +606,6 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 }
 
 /* Shiny Button reference: Magic UI. Adapted to the existing CSS interface. */
-    syntax:'<percentage>';
-    initial-value:100%;
-    inherits:true;
-}
 @property --carta-shiny-x {
     syntax:'<percentage>';
     initial-value:100%;

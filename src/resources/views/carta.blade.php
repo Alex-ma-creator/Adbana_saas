@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#181818">
     <title>Carta | Adbana</title>
     <link rel="stylesheet" href="/css/adbana.css">
-    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130fix">
+    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130minus">
     <script>
         window.ADBANA_CONFIG = {
             arPublicUrl: @js(rtrim((string) env('AR_PUBLIC_URL', ''), '/')),
@@ -93,7 +93,7 @@
                             <div class="compra-plato"><span class="precio" x-text="money(p.precio)"></span>
                         <div class="cantidad cantidad-plato" x-show="p.disponible">
                             <button type="button" class="redondo" :aria-label="t('quitar_aria') + p.nombre"
-                                    x-show="cantidad(p) > 0" @click="quitar(p)">âˆ’</button>
+                                    x-show="cantidad(p) > 0" @click="quitar(p)">&minus;</button>
                             <span x-show="cantidad(p) > 0" x-text="cantidad(p)"></span>
                             <button type="button" class="redondo" :aria-label="t('agregar_aria') + p.nombre"
                                     :disabled="cantidad(p) >= 99" @click="agregar(p)"><span x-text="cantidad(p) > 0 ? '+' : t('pedir_plato')"></span></button>
@@ -204,7 +204,7 @@
                 <div class="linea">
                     <span x-text="l.nombre"></span>
                     <div class="cantidad">
-                        <button type="button" class="redondo" :aria-label="t('quitar_aria') + l.nombre" @click="quitar(l)">âˆ’</button>
+                        <button type="button" class="redondo" :aria-label="t('quitar_aria') + l.nombre" @click="quitar(l)">&minus;</button>
                         <span x-text="l.cantidad"></span>
                         <button type="button" class="redondo" :disabled="cantidad(l) >= 99" :aria-label="t('agregar_aria') + l.nombre" @click="agregar(l)">+</button>
                     </div>
