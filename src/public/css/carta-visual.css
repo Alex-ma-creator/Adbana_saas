@@ -431,18 +431,10 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 @media(max-width:580px) { .carta-publica .encabezado { padding-block:18px; } }
 
 /* Carrito en el header (junto al selector de idioma) */
-.carta-publica .encabezado-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-}
 .carta-publica .encabezado-acciones {
     display: flex;
     align-items: center;
     gap: 12px;
-    flex-shrink: 0;
 }
 
 .carta-publica .carta-carrito-header {
@@ -542,13 +534,13 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
     transition: background 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
     box-shadow: 0 1px 3px #00000008;
 }
-.carta-publica .acciones-plato .btn:hover:not(:disabled) {
+.carta-publica .acciones-plato .btn:not(.btn-ar-accion):hover:not(:disabled) {
     background: #f8f8f6;
     border-color: #b0b0aa;
     transform: translateY(-1px);
     box-shadow: 0 3px 8px #00000012;
 }
-.carta-publica .acciones-plato .btn:active:not(:disabled) {
+.carta-publica .acciones-plato .btn:not(.btn-ar-accion):active:not(:disabled) {
     transform: translateY(0);
     box-shadow: 0 1px 2px #00000008;
 }
@@ -614,6 +606,11 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 }
 
 /* Shiny Button reference: Magic UI. Adapted to the existing CSS interface. */
+    syntax:'<percentage>';
+    initial-value:100%;
+    inherits:true;
+}
+@property --carta-shiny-x {
     syntax:'<percentage>';
     initial-value:100%;
     inherits:true;

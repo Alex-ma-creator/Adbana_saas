@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#181818">
     <title>Carta | Adbana</title>
     <link rel="stylesheet" href="/css/adbana.css">
-    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130botones">
+    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130fix">
     <script>
         window.ADBANA_CONFIG = {
             arPublicUrl: @js(rtrim((string) env('AR_PUBLIC_URL', ''), '/')),
@@ -65,7 +65,7 @@
         </header>
 
         <p class="mesa-identificada" x-show="datosMesaNombre" x-text="datosMesaNombre"></p>
-        <h2 class="categorias-titulo" x-text="t('categorias_aria')">Categorías</h2>
+        <h2 class="categorias-titulo" x-text="t('categorias_aria')">CategorÃ­as</h2>
 
         <nav class="chips" :aria-label="t('categorias_aria')">
             <template x-for="c in categorias" :key="c.id ?? 'otros'">
@@ -73,7 +73,7 @@
             </template>
         </nav>
 
-        <p class="vacio" x-show="categorias.length === 0" x-text="t('carta_vacia')">Esta carta aún no tiene productos.</p>
+        <p class="vacio" x-show="categorias.length === 0" x-text="t('carta_vacia')">Esta carta aÃºn no tiene productos.</p>
 
         <template x-for="c in categoriasVisibles" :key="c.id ?? 'otros'">
             <section :id="'cat-' + (c.id ?? 'otros')">
@@ -93,7 +93,7 @@
                             <div class="compra-plato"><span class="precio" x-text="money(p.precio)"></span>
                         <div class="cantidad cantidad-plato" x-show="p.disponible">
                             <button type="button" class="redondo" :aria-label="t('quitar_aria') + p.nombre"
-                                    x-show="cantidad(p) > 0" @click="quitar(p)">−</button>
+                                    x-show="cantidad(p) > 0" @click="quitar(p)">âˆ’</button>
                             <span x-show="cantidad(p) > 0" x-text="cantidad(p)"></span>
                             <button type="button" class="redondo" :aria-label="t('agregar_aria') + p.nombre"
                                     :disabled="cantidad(p) >= 99" @click="agregar(p)"><span x-text="cantidad(p) > 0 ? '+' : t('pedir_plato')"></span></button>
@@ -165,14 +165,14 @@
                                             <button type="button" class="btn-ar-lock" :class="{ 'is-locked': ancladoFijo }"
                                                     @beforexrselect.prevent
                                                     @click.stop="alternarAnclajePlato()">
-                                                <span x-text="ancladoFijo ? 'Plato fijo · Toca para mover' : 'Fijar plato en este lugar'"></span>
+                                                <span x-text="ancladoFijo ? 'Plato fijo Â· Toca para mover' : 'Fijar plato en este lugar'"></span>
                                             </button>
                                         </div>
                                     </model-viewer>
                                     <p class="modelo-estado" role="status" x-show="estadoModelo !== 'listo'" x-text="t(estadoModelo === 'error' ? 'error_modelo' : 'cargando_modelo')"></p>
                                     <p class="modelo-guia" x-show="estadoModelo === 'listo'" x-text="t('guia_modelo')"></p>
                                     <p class="ar-guia-tip" x-show="estadoModelo === 'listo'">
-                                        Se abrirá la cámara. Apunta a una mesa despejada y mueve el celular despacio hasta colocar el plato.
+                                        Se abrirÃ¡ la cÃ¡mara. Apunta a una mesa despejada y mueve el celular despacio hasta colocar el plato.
                                     </p>
                                     <button type="button" class="btn carta-ar btn-ar-accion" :disabled="estadoModelo !== 'listo'" @click="abrirAR(p, document.getElementById('mv-modal-' + p.id))">
                                         <span class="carta-boton-texto" x-text="t('ver_plato')">Ver plato</span>
@@ -204,7 +204,7 @@
                 <div class="linea">
                     <span x-text="l.nombre"></span>
                     <div class="cantidad">
-                        <button type="button" class="redondo" :aria-label="t('quitar_aria') + l.nombre" @click="quitar(l)">−</button>
+                        <button type="button" class="redondo" :aria-label="t('quitar_aria') + l.nombre" @click="quitar(l)">âˆ’</button>
                         <span x-text="l.cantidad"></span>
                         <button type="button" class="redondo" :disabled="cantidad(l) >= 99" :aria-label="t('agregar_aria') + l.nombre" @click="agregar(l)">+</button>
                     </div>
@@ -221,7 +221,7 @@
                 <input type="text" x-model="form.cliente_nombre" maxlength="120" autocomplete="name">
             </label>
 
-            <label class="campo"><span x-text="t('como_lo_quieres')">¿Cómo lo quieres?</span>
+            <label class="campo"><span x-text="t('como_lo_quieres')">Â¿CÃ³mo lo quieres?</span>
                 <select x-model="form.tipo">
                     <option x-show="!restaurante?.configuracion || restaurante.configuracion.modalidades.includes('recojo')" value="recojo" x-text="t('opt_recojo')">Para recoger</option>
                     <option x-show="!restaurante?.configuracion || restaurante.configuracion.modalidades.includes('delivery')" value="delivery" x-text="t('opt_delivery')">Delivery</option>
@@ -229,12 +229,12 @@
                 </select>
             </label>
 
-            <label class="campo" x-show="form.tipo === 'mesa'"><span x-text="t('num_mesa')">Número de mesa</span>
+            <label class="campo" x-show="form.tipo === 'mesa'"><span x-text="t('num_mesa')">NÃºmero de mesa</span>
                 <template x-if="mesas && mesas.length > 0">
                     <select x-model="form.mesa">
                         <option value="" disabled x-text="t('sel_mesa')">-- Selecciona tu mesa --</option>
                         <template x-for="m in mesas" :key="m.id">
-                            <option :value="m.nombre" :disabled="m.ocupada && (!datosMesaNombre || m.nombre !== datosMesaNombre)" x-text="m.nombre + (m.ocupada ? ' · ' + t('mesa_ocupada') : ' · ' + t('mesa_disponible'))"></option>
+                            <option :value="m.nombre" :disabled="m.ocupada && (!datosMesaNombre || m.nombre !== datosMesaNombre)" x-text="m.nombre + (m.ocupada ? ' Â· ' + t('mesa_ocupada') : ' Â· ' + t('mesa_disponible'))"></option>
                         </template>
                     </select>
                 </template>
@@ -243,15 +243,15 @@
                 </template>
             </label>
 
-            <label class="campo" x-show="form.tipo === 'delivery'"><span x-text="t('dir_entrega')">Dirección de entrega</span>
+            <label class="campo" x-show="form.tipo === 'delivery'"><span x-text="t('dir_entrega')">DirecciÃ³n de entrega</span>
                 <input type="text" x-model="form.direccion" maxlength="255" autocomplete="street-address">
             </label>
 
-            <label class="campo"><span x-text="t('telefono')">Teléfono</span> <span x-show="form.tipo !== 'delivery'" x-text="t('opcional')">Opcional</span>
+            <label class="campo"><span x-text="t('telefono')">TelÃ©fono</span> <span x-show="form.tipo !== 'delivery'" x-text="t('opcional')">Opcional</span>
                 <input type="tel" x-model="form.cliente_telefono" @input="$event.target.value = form.cliente_telefono = normalizarTelefono($event.target.value)" maxlength="9" inputmode="numeric" pattern="[0-9]*" autocomplete="tel">
             </label>
 
-            <label class="campo"><span x-text="t('notas_rest')">Notas para el restaurante · Opcional</span>
+            <label class="campo"><span x-text="t('notas_rest')">Notas para el restaurante Â· Opcional</span>
                 <textarea x-model="form.notas" rows="2" maxlength="500"></textarea>
             </label>
 
@@ -267,16 +267,16 @@
 
     <div class="fondo" x-show="pedido" @click.self="pedido = null">
         <div class="hoja">
-            <h2 x-text="t('pedido_recibido')">¡Pedido recibido!</h2>
+            <h2 x-text="t('pedido_recibido')">Â¡Pedido recibido!</h2>
             <p>
                 <span x-text="t('pedido_lbl')">Pedido</span> <strong x-text="'#' + (pedido ? pedido.pedido_id : '')"></strong>
                 <span x-text="t('a_nombre_de')">a nombre de</span> <strong x-text="nombrePedido"></strong>.
-                <span x-text="t('confirmara_pronto')">El restaurante lo confirmará pronto.</span>
+                <span x-text="t('confirmara_pronto')">El restaurante lo confirmarÃ¡ pronto.</span>
             </p>
 
             <template x-for="(i, n) in (pedido ? pedido.items : [])" :key="n">
                 <div class="linea">
-                    <span x-text="i.cantidad + ' × ' + i.producto"></span>
+                    <span x-text="i.cantidad + ' Ã— ' + i.producto"></span>
                     <span x-text="money(i.subtotal)"></span>
                 </div>
             </template>
@@ -302,10 +302,10 @@
 
             <h3 x-text="'Proyecta ' + (platoARSeleccionado?.nombre || 'el plato')"></h3>
             <p x-show="mensajeT5SinAR">
-                <strong>Este dispositivo no puede abrir la cámara AR.</strong> Puedes girar el plato en 3D o usar otro celular compatible.
+                <strong>Este dispositivo no puede abrir la cÃ¡mara AR.</strong> Puedes girar el plato en 3D o usar otro celular compatible.
             </p>
             <p>
-                Escanea este código con la cámara de tu celular para abrir el plato. La vista en tu mesa requiere un dispositivo compatible.
+                Escanea este cÃ³digo con la cÃ¡mara de tu celular para abrir el plato. La vista en tu mesa requiere un dispositivo compatible.
             </p>
 
             <div>
@@ -317,7 +317,7 @@
             </div>
 
             <p>
-                El celular necesita conexión a internet y permiso para usar la cámara.
+                El celular necesita conexiÃ³n a internet y permiso para usar la cÃ¡mara.
             </p>
 
             <button type="button" class="btn" @click="modalAR = false">Listo, cerrar</button>
