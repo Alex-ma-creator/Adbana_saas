@@ -1,5 +1,6 @@
 const ADBANA_I18N_CARTA = {
     es: {
+        todas_categorias: 'Todas',
         pedir_plato: 'Pedir plato',
         detalles_plato: 'Ver detalles',
         ver_plato: 'Ver plato',
@@ -75,6 +76,7 @@ const ADBANA_I18N_CARTA = {
         wa_por: ' por ',
     },
     en: {
+        todas_categorias: 'All',
         pedir_plato: 'Order dish',
         detalles_plato: 'View details',
         ver_plato: 'View dish',
@@ -150,6 +152,7 @@ const ADBANA_I18N_CARTA = {
         wa_por: ' for ',
     },
     pt: {
+        todas_categorias: 'Todas',
         pedir_plato: 'Pedir prato',
         detalles_plato: 'Ver detalhes',
         ver_plato: 'Ver prato',
@@ -225,6 +228,7 @@ const ADBANA_I18N_CARTA = {
         wa_por: ' no valor de ',
     },
     fr: {
+        todas_categorias: 'Toutes',
         pedir_plato: 'Commander',
         detalles_plato: 'Voir les détails',
         ver_plato: 'Voir le plat',
@@ -322,13 +326,17 @@ document.addEventListener('alpine:init', () => {
             error: '',
             restaurante: null,
             categorias: [],
-            categoriaSeleccionada: null,
+            categoriaSeleccionada: 'todas',
             detalleActivo: null,
             estadoModelo: 'cargando',
             get categoriaActual() {
-                return this.categorias.find(c => String(c.id ?? 'otros') === this.categoriaSeleccionada) || this.categorias[0] || null;
+                if (!this.categoriaSeleccionada || this.categoriaSeleccionada === 'todas') return null;
+                return this.categorias.find(c => String(c.id ?? 'otros') === this.categoriaSeleccionada) || null;
             },
-            get categoriasVisibles() { return this.categoriaActual ? [this.categoriaActual] : []; },
+            get categoriasVisibles() {
+                if (!this.categoriaSeleccionada || this.categoriaSeleccionada === 'todas') return this.categorias;
+                return this.categoriaActual ? [this.categoriaActual] : this.categorias;
+            },
             carrito: {},
             abierto: false,
             enviando: false,
@@ -735,7 +743,13 @@ document.addEventListener('alpine:init', () => {
             },
 
             abrirFallbackVisor3D(p, mensaje) {
-                this.avisoFallback3D = mensaje || 'No se pudo acceder a la cámara. Personaliza y explora el plato en nuestro configurador 3D interactivo (gira y haz zoom con el dedo o mouse).';
+                this.avisoFallback3D = mensaje || 'No se pudo acceder a la cámara. Escanea el código QR con tu celular para proyectar el plato en tu mesa.';
+                const ua = navigator.userAgent || '';
+                const esMovil = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                if (!esMovil) {
+                    this.abrirModalQrEscritorio(p);
+                    return;
+                }
                 this.platoARSeleccionado = p;
                 if (p && p.id !== undefined) {
                     const dlg = document.getElementById('dlg-detalle-' + p.id);
@@ -746,8 +760,6 @@ document.addEventListener('alpine:init', () => {
                         } catch (e) {}
                     }
                 }
-                const ua = navigator.userAgent || '';
-                const esMovil = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
                 this.mensajeT5SinAR = esMovil;
                 this.modalAR = true;
             },

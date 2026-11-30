@@ -6,16 +6,16 @@
     <meta name="theme-color" content="#181818">
     <title>Carta | Adbana</title>
     <link rel="stylesheet" href="/css/adbana.css">
-    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130ing2">
+    <link rel="stylesheet" href="/css/carta-visual.css?v=20261130ing3">
     <script>
         window.ADBANA_CONFIG = {
             arPublicUrl: @js(rtrim((string) env('AR_PUBLIC_URL', ''), '/')),
             arPublicBaseUrl: @js(rtrim((string) env('AR_PUBLIC_URL', ''), '/'))
         };
     </script>
-    <script src="/js/vendor/jsQR.js?v=20261130ing2"></script>
-    <script type="module" src="/js/ar-engine.js?v=20261130ing2"></script>
-    <script src="/js/carta.js?config=20261130&v=20261130ing2"></script>
+    <script src="/js/vendor/jsQR.js?v=20261130ing3"></script>
+    <script type="module" src="/js/ar-engine.js?v=20261130ing3"></script>
+    <script src="/js/carta.js?config=20261130&v=20261130ing3"></script>
     <script defer src="/js/alpine.min.js"></script>
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
     <link rel="stylesheet" href="/css/carga.css?v=20261031d">
@@ -70,6 +70,12 @@
         <h2 class="categorias-titulo" x-text="t('categorias_aria')">Categorías</h2>
 
         <nav class="chips" :aria-label="t('categorias_aria')">
+            <button type="button"
+                    x-show="categorias.length > 1"
+                    :aria-pressed="!categoriaSeleccionada || categoriaSeleccionada === 'todas'"
+                    :class="{ activa: !categoriaSeleccionada || categoriaSeleccionada === 'todas' }"
+                    @click="categoriaSeleccionada = 'todas'"
+                    x-text="t('todas_categorias')">Todas</button>
             <template x-for="c in categorias" :key="c.id ?? 'otros'">
                 <button type="button" :aria-pressed="categoriaActual === c" :class="{ activa: categoriaActual === c }" @click="categoriaSeleccionada = String(c.id ?? 'otros')" x-text="c.nombre"></button>
             </template>
@@ -84,9 +90,43 @@
                 <div class="carta-tarjetas">
                 <template x-for="p in c.productos" :key="p.id">
                     <article class="plato">
-                        <div class="foto">
-                            <template x-if="p.imagen"><img :src="p.imagen" :alt="p.nombre" loading="lazy" decoding="async"></template>
-                            <template x-if="!p.imagen"><span x-text="p.nombre.charAt(0).toUpperCase()"></span></template>
+                        <div class="foto" :class="{ 'tiene-3d': p.modelo_3d }">
+                            <template x-if="p.modelo_3d">
+                                <div class="visor-3d-wrap">
+                                    <span class="badge-3d" aria-hidden="true">✨ 3D Interactivo</span>
+                                    <model-viewer
+                                        :id="'mv-' + p.id"
+                                        :src="p.modelo_3d + '?v=ar8'"
+                                        :ios-src="obtenerIosSrc(p)"
+                                        :alt="p.nombre"
+                                        camera-controls
+                                        camera-orbit="0deg 65deg 105%"
+                                        min-camera-orbit="auto 15deg 20%"
+                                        max-camera-orbit="auto 88deg 300%"
+                                        auto-rotate
+                                        rotation-per-second="25deg"
+                                        touch-action="pan-y"
+                                        ar
+                                        ar-modes="webxr scene-viewer quick-look"
+                                        ar-placement="floor"
+                                        ar-scale="fixed"
+                                        xr-environment
+                                        shadow-intensity="1.6"
+                                        shadow-softness="0.75"
+                                        exposure="1.1"
+                                        tone-mapping="neutral"
+                                        loading="eager"
+                                        reveal="auto"
+                                        @load="normalizarEscalaReal($event.target, p)"
+                                        @ar-status="actualizarEstadoAR($event, $event.target)"
+                                        @ar-tracking="actualizarTrackingAR($event, $event.target)"
+                                    >
+                                        <button slot="ar-button" style="display:none" aria-hidden="true"></button>
+                                    </model-viewer>
+                                </div>
+                            </template>
+                            <template x-if="!p.modelo_3d && p.imagen"><img :src="p.imagen" :alt="p.nombre" loading="lazy" decoding="async"></template>
+                            <template x-if="!p.modelo_3d && !p.imagen"><span x-text="p.nombre.charAt(0).toUpperCase()"></span></template>
                         </div>
 
                         <div class="info">
@@ -108,8 +148,8 @@
 
                         <div class="acciones-plato" :class="{ 'una-columna': !p.modelo_3d }">
                             <button type="button" class="btn" @click="abrirDetallePlato(p, $el.closest('.plato').querySelector('dialog.carta-detalle'))" x-text="t('detalles_plato')">Ver detalles</button>
-                            <button type="button" class="btn btn-ar-accion" x-show="p.modelo_3d" :aria-label="'Ver ' + p.nombre + ' en 3D y realidad aumentada'" @click="abrirDetallePlato(p, $el.closest('.plato').querySelector('dialog.carta-detalle'))">
-                                <span class="carta-boton-texto" x-text="t('ver_plato')">Ver plato</span>
+                            <button type="button" class="btn btn-ar-accion" x-show="p.modelo_3d" :aria-label="'Ver ' + p.nombre + ' en tu mesa con Realidad Aumentada'" @click="abrirAR(p, document.getElementById('mv-' + p.id))">
+                                <span class="carta-boton-texto" x-text="t('ver_en_mesa_ar')">📷 Ver en tu mesa (AR)</span>
                             </button>
                         </div>
 
