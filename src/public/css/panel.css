@@ -180,14 +180,16 @@ h1,h2,h3{font-weight:650}h1{letter-spacing:-.6px}.restaurant-brand strong{font-w
 .table-balance { display:grid; gap:5px; margin:20px 0 0; }
 .table-balance > span { color:var(--muted); font-size:12px; }
 .table-balance > strong { color:var(--ink); font-size:22px; line-height:1.25; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.015em; }
-.table-card-actions { display:grid; gap:8px; margin-top:auto; padding-top:22px; }
-.table-card-actions button { width:100%; min-height:44px; margin:0; padding:10px 12px; font-size:13px; line-height:1.4; font-weight:600; border-radius:7px; box-shadow:none; transition:background-color 150ms ease,border-color 150ms ease; }
-.table-card-actions .table-main-action { background:#6d28d9; border:1px solid #6d28d9; color:#fff; }
-.table-card-actions .table-main-action:hover:not(:disabled) { background:#5b21b6; border-color:#5b21b6; }
+.table-card-actions { display:grid; grid-template-columns:1fr; gap:10px; margin-top:auto; padding-top:22px; }
+.table-card-actions button { width:100%; min-height:46px; margin:0; padding:12px 16px; font-size:14px; line-height:1.2; font-weight:600; border-radius:10px; box-shadow:none; transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,transform 150ms ease; }
+.table-card-actions .table-main-action { background:#6d28d9; border:1px solid #6d28d9; color:#fff; box-shadow:0 1px 2px #00000014; }
+.table-card-actions .table-main-action:hover:not(:disabled) { background:#5b21b6; border-color:#5b21b6; transform:translateY(-1px); box-shadow:0 4px 10px #0000001f; }
+.table-card-actions .table-main-action:active:not(:disabled) { transform:translateY(0); box-shadow:0 1px 2px #00000014; }
 .table-service-card[data-state=pendiente] .table-main-action { background:#b81032; border-color:#b81032; }
 .table-service-card[data-state=pendiente] .table-main-action:hover:not(:disabled) { background:#990d2a; border-color:#990d2a; }
 .table-card-actions .table-account-action { background:transparent; border:1px solid var(--line); color:var(--ink); }
 .table-card-actions .table-account-action:hover:not(:disabled) { background:var(--bg); border-color:var(--muted); }
+.table-card-actions .table-account-action:active:not(:disabled) { background:var(--bg); }
 .table-card-actions button:focus-visible { outline:3px solid var(--table-accent); outline-offset:3px; }
 @media(max-width:650px) { .table-service-heading { align-items:flex-start; flex-direction:column; margin-bottom:24px; } .table-service-grid { gap:12px; } .table-service-group + .table-service-group { margin-top:26px; } }
 
@@ -294,7 +296,7 @@ h1,h2,h3{font-weight:650}h1{letter-spacing:-.6px}.restaurant-brand strong{font-w
 .table-delete-button svg { width:18px; height:18px; }
 .setup-table-card .table-delete-button:hover { color:#dc2626; background:#ef444410; }
 .table-capacity { margin:0; font-size:12px; color:var(--muted); }
-.table-card-actions { display:flex; gap:8px; margin-top:auto; }
+.setup-table-card .table-card-actions { display:flex; gap:8px; margin-top:auto; padding-top:22px; }
 .setup-table-card .table-card-actions button { flex:1; width:auto; padding:8px; margin:0; min-height:42px; font-size:12px; }
 .table-card-editor { display:grid; gap:10px; border-top:1px solid var(--line); padding-top:14px; }
 .table-card-editor label { margin:0; font-size:12px; }

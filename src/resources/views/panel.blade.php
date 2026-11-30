@@ -1,6 +1,6 @@
 <!doctype html>
 
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>Tu espacio | Adbana</title><link rel="icon" type="image/svg+xml" href="/images/adbana-logo.svg"><link rel="stylesheet" href="/css/panel.css?v=20261123-hardening1"><script src="/js/qrcode-2.0.4.js"></script>@if (is_file(public_path('build/manifest.json')) && array_key_exists('resources/js/panel.js', json_decode(file_get_contents(public_path('build/manifest.json')), true) ?? []))
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf_token() }}"><title>Tu espacio | Adbana</title><link rel="icon" type="image/svg+xml" href="/images/adbana-logo.svg"><link rel="stylesheet" href="/css/panel.css?v=20261130-mesas1"><script src="/js/qrcode-2.0.4.js"></script>@if (is_file(public_path('build/manifest.json')) && array_key_exists('resources/js/panel.js', json_decode(file_get_contents(public_path('build/manifest.json')), true) ?? []))
     @vite('resources/js/panel.js')
 @else
     <script src="/js/panel.js?v=20261123-hardening1"></script>
