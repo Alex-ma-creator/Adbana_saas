@@ -248,7 +248,7 @@
             </label>
 
             <label class="campo"><span x-text="t('telefono')">Teléfono</span> <span x-show="form.tipo !== 'delivery'" x-text="t('opcional')">Opcional</span>
-                <input type="tel" x-model="form.cliente_telefono" @input="$event.target.value = form.cliente_telefono = normalizarTelefono($event.target.value)" maxlength="30" inputmode="numeric" pattern="[0-9]*" autocomplete="tel">
+                <input type="tel" x-model="form.cliente_telefono" @input="$event.target.value = form.cliente_telefono = normalizarTelefono($event.target.value)" maxlength="9" inputmode="numeric" pattern="[0-9]*" autocomplete="tel">
             </label>
 
             <label class="campo"><span x-text="t('notas_rest')">Notas para el restaurante · Opcional</span>

@@ -118,7 +118,7 @@ class CartaController extends Controller
         $datos = $request->validate([
             'clave_operacion' => ['required', 'uuid'],
             'cliente_nombre' => ['required', 'string', 'max:120'],
-            'cliente_telefono' => ['required_if:tipo,delivery', 'nullable', 'string', 'max:15', 'regex:/^[0-9]{6,15}$/'],
+            'cliente_telefono' => ['required_if:tipo,delivery', 'nullable', 'string', 'max:9', 'regex:/^[0-9]{0,9}$/'],
             'tipo' => ['required', 'in:mesa,delivery,recojo'],
             'mesa' => ['required_if:tipo,mesa', 'nullable', 'string', 'max:20'],
             'direccion' => ['required_if:tipo,delivery', 'nullable', 'string', 'max:255'],

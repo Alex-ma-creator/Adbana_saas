@@ -22,7 +22,7 @@ class VentaController extends Controller
     public function crear(Request $request)
     {
 
-        $data = $request->validate(['clave_operacion' => ['required', 'uuid'], 'cliente_nombre' => ['required', 'string', 'max:120'], 'tipo' => ['required', 'in:mesa,recojo,delivery'], 'mesa' => ['required_if:tipo,mesa', 'nullable', 'string', 'max:20'], 'direccion' => ['required_if:tipo,delivery', 'nullable', 'string', 'max:255'], 'cliente_telefono' => ['required_if:tipo,delivery', 'nullable', 'string', 'max:30'], 'notas' => ['nullable', 'string', 'max:500'], 'items' => ['required', 'array', 'min:1', 'max:50'], 'items.*.producto_id' => ['required', 'integer'], 'items.*.cantidad' => ['required', 'integer', 'min:1', 'max:100']]);
+        $data = $request->validate(['clave_operacion' => ['required', 'uuid'], 'cliente_nombre' => ['required', 'string', 'max:120'], 'tipo' => ['required', 'in:mesa,recojo,delivery'], 'mesa' => ['required_if:tipo,mesa', 'nullable', 'string', 'max:20'], 'direccion' => ['required_if:tipo,delivery', 'nullable', 'string', 'max:255'], 'cliente_telefono' => ['required_if:tipo,delivery', 'nullable', 'string', 'max:9', 'regex:/^[0-9]{0,9}$/'], 'notas' => ['nullable', 'string', 'max:500'], 'items' => ['required', 'array', 'min:1', 'max:50'], 'items.*.producto_id' => ['required', 'integer'], 'items.*.cantidad' => ['required', 'integer', 'min:1', 'max:100']]);
 
         $huella = HuellaOperacion::de($data);
 

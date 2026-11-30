@@ -23,7 +23,7 @@
                 <label>Descripción<textarea maxlength="500" x-model="configNegocio.descripcion" placeholder="Cuenta qué hace especial a tu restaurante"></textarea></label>
                 <div class="setup-fields">
                     <label>Dirección<input maxlength="255" x-model="configNegocio.direccion"></label>
-                    <label>Teléfono<input maxlength="30" x-model="configNegocio.telefono" type="tel"></label>
+                    <label>Teléfono<input maxlength="9" x-model="configNegocio.telefono" type="tel" inputmode="numeric" pattern="[0-9]{9}" @input="configNegocio.telefono = $event.target.value.replace(/[^0-9]/g, '').slice(0, 9)" placeholder="9 dígitos"></label>
                     <label>Horario de atención<input maxlength="200" x-model="configNegocio.horario" placeholder="Lunes a sábado, 12:00 a 22:00"></label>
                 </div>
                 <label class="setup-check"><input type="checkbox" x-model="configNegocio.publicado"> Mostrar mi restaurante en el catálogo público</label>
