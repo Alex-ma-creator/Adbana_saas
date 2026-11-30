@@ -555,8 +555,88 @@ model-viewer[ar-status="object-placed"] .ar-hud-controles {
 }
 
 /* Shiny Button reference: Magic UI. Adapted to the existing CSS interface. */
+/* === Mejora de botones: estilo profesional y consistente === */
+.carta-publica .acciones-plato .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 11px 8px;
+    min-height: 44px;
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    box-shadow: 0 1px 3px #00000008;
+}
+.carta-publica .acciones-plato .btn:hover:not(:disabled) {
+    background: #f8f8f6;
+    border-color: #b0b0aa;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px #00000012;
+}
+.carta-publica .acciones-plato .btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px #00000008;
+}
+
+.carta-publica .redondo {
+    border-radius: 8px;
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    box-shadow: 0 1px 3px #00000008;
+}
+.carta-publica .redondo:hover:not(:disabled) {
+    border-color: #b0b0aa;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px #00000012;
+}
+.carta-publica .redondo:active:not(:disabled) {
+    transform: translateY(0);
+}
+.carta-publica .cantidad-plato .redondo:last-child {
+    box-shadow: 0 2px 6px #18181820;
+}
+.carta-publica .cantidad-plato .redondo:last-child:hover:not(:disabled) {
+    background: #2a2a2a;
+    box-shadow: 0 4px 10px #18181830;
+}
+
+.carta-publica .chips button {
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    box-shadow: 0 1px 3px #00000006;
+}
+.carta-publica .chips button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px #00000010;
+}
+.carta-publica .chips button:active {
+    transform: translateY(0);
+}
+
+.carta-publica .btn, .carta-publica .btn-sec {
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    box-shadow: 0 1px 3px #00000008;
+}
+.carta-publica .btn:hover:not(:disabled), .carta-publica .btn-sec:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px #00000012;
+}
+.carta-publica .btn:active:not(:disabled), .carta-publica .btn-sec:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px #00000008;
+}
+.carta-publica .btn.primary, .carta-publica .btn-sec.primary {
+    box-shadow: 0 2px 8px #ef483925;
+}
+.carta-publica .btn.primary:hover:not(:disabled) {
+    box-shadow: 0 4px 12px #ef483935;
+}
+
+.carta-publica .cerrar-pedido {
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.carta-publica .cerrar-pedido:hover {
+    background: #f8f8f6;
+    border-color: #b0b0aa;
+}
+
 /* Shiny Button reference: Magic UI. Adapted to the existing CSS interface. */
-@property --carta-shiny-x {
     syntax:'<percentage>';
     initial-value:100%;
     inherits:true;
